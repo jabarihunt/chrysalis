@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-06: Which tracker does the factory itself use?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
