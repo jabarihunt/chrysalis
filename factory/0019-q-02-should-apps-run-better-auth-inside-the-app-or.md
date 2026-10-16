@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-02: Should apps run Better Auth inside the app, or use Neon's Managed Better Auth?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
