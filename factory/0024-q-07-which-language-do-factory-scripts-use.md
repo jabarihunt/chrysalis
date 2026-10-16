@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-07: Which language do factory scripts use?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
