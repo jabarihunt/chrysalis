@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-01: Should JabStack's backend move to Go?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
