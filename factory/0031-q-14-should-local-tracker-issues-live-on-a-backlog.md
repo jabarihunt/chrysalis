@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-14: Should local tracker issues live on a backlog branch checked out as a worktree?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
