@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Move the todo list and open questions into the tracker
-status: approved
+status: implementing
 parent: none
 spec: none
 spec_sha: none
