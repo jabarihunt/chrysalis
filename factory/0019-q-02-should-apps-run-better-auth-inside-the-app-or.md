@@ -20,3 +20,9 @@ Question: Should apps run Better Auth inside the app, or use Neon's Managed Bett
 Answered before the tracker existed. See the answer comment.
 
 ## Comments
+
+### answer from factory-maintainer at 2026-10-16T13:52:21Z
+
+Q-02 asked: Should apps run Better Auth inside the app, or use Neon's Managed Better Auth?
+
+Inside the app. ADR 0019 records the decision.
