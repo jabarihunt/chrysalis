@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-15: Which license does Chrysalis use?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
