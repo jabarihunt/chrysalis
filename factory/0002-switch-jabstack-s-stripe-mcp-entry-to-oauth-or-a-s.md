@@ -21,3 +21,7 @@ Owner: Human
 When: Before 2026-10-31
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-18T05:28:23Z
+
+The human: "There are no agents using JabStack's Stripe MCP". Nothing needs switching before 2026-10-31.
