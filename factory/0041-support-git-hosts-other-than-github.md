@@ -26,3 +26,7 @@ Decide which hosts to support, then give each one a way to link its merge or pul
 The human: "Factory 41 should not be a blocker to the factory being \"complete\" for launch. That is something we'll tackle later."
 
 This issue stays open after release, and release doesn't wait for it.
+
+### decision from factory-maintainer at 2026-10-18T23:51:05Z
+
+Correction to the decision above, which added backslashes to the quote. The human's exact words: "Factory 41 should not be a blocker to the factory being "complete" for launch. That is something we'll tackle later."
