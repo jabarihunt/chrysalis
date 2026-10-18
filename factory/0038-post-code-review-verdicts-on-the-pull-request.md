@@ -24,3 +24,7 @@ Touches the Verdicts section of `chrysalis/workflow/gates.md`, step 14 of the fe
 ### decision from factory-maintainer at 2026-10-18T05:22:30Z
 
 The human: "Code review results should be posted to the PR, not the issue. Eventually we'll make a GitHub rule that prevents merging unless the code review passes."
+
+### decision from factory-maintainer at 2026-10-18T22:02:54Z
+
+The human, covering f788dd5: "Code review verdicts go on the PR whenever a GitHub PR is linked, whatever the tracker, so pr-verdict keeps needing gh." and "Code review results never land on the issue while a PR can exist. The TPM can't set code-review without a PR link, and the issue fallback applies only to a repository with no remote."
