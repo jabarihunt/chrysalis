@@ -20,3 +20,7 @@ ADR 0022 says a gate runs on a different model from the work it reviews, and on 
 Touches ADR 0022, `chrysalis/models.yaml`, and `chrysalis/agents/code-review.md`. Relates to Q-11 and Q-20. Do this before factory#9 writes the generator, which reads `models.yaml`.
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-18T05:22:30Z
+
+The human: "The factory-maintainer code reviews should follow the same rules as non factory-maintainer code reviews"
