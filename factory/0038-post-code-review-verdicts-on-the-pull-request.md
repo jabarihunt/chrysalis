@@ -28,3 +28,11 @@ The human: "Code review results should be posted to the PR, not the issue. Event
 ### decision from factory-maintainer at 2026-10-18T22:02:54Z
 
 The human, covering f788dd5: "Code review verdicts go on the PR whenever a GitHub PR is linked, whatever the tracker, so pr-verdict keeps needing gh." and "Code review results never land on the issue while a PR can exist. The TPM can't set code-review without a PR link, and the issue fallback applies only to a repository with no remote."
+
+### report from factory-maintainer at 2026-10-18T22:02:54Z
+
+Committed f788dd5 on factory/38-code-review-verdicts-on-pr. Not pushed.
+
+The new pr-verdict command posts the code review verdict as a pull request comment and sets the chrysalis/code-review commit status. With a remote, the CLI refuses code-review until a pull request is linked, and refuses code review verdicts on the issue. pr links must be GitHub pull request URLs. A retry reuses the newest identical verdict comment. chrysalis/scripts has a strict typecheck with typescript 7.0.2 and @types/bun 1.4.3. ADR 0026 records the decision, and the workflow docs, agent files, gate verdict template, README, and ADRs 0004 and 0025 match it.
+
+Verified: 71 tests pass, the typecheck passes and fails on a planted type error, every link and anchor resolves, frontmatter parses, and the unslop scan finds nothing. Not verified: pr-verdict against real GitHub. The tests use the fake gh.
