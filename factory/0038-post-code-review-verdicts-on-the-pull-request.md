@@ -20,3 +20,7 @@ Move the code review gate's verdict from the issue to the pull request, and late
 Touches the Verdicts section of `chrysalis/workflow/gates.md`, step 14 of the feature path in `chrysalis/workflow/pipeline.md`, `chrysalis/agents/code-review.md`, the gate verdict template, the verdict comment type in the tracker guide, and ADRs 0004 and 0025. Agents have no shell group that runs `gh`, and `gh api` and `gh pr review` are denied, so posting likely needs a factory script that calls `gh` itself. The merge rule would be a required status check, which relates to factory#11 and Q-09. Do this before factory#6 writes the code-review skill.
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-18T05:22:30Z
+
+The human: "Code review results should be posted to the PR, not the issue. Eventually we'll make a GitHub rule that prevents merging unless the code review passes."
