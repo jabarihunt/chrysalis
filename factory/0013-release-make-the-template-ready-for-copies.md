@@ -27,3 +27,7 @@ When: After phase 5
 The human, on factory#41: "Factory 41 should not be a blocker to the factory being \"complete\" for launch. That is something we'll tackle later."
 
 Release doesn't wait for factory#41, which stays open in the backlog after release.
+
+### decision from factory-maintainer at 2026-10-18T23:51:05Z
+
+Correction to the decision above, which added backslashes to the quote. The human's exact words, on factory#41: "Factory 41 should not be a blocker to the factory being "complete" for launch. That is something we'll tackle later."
