@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Switch JabStack's Stripe MCP entry to OAuth or a sandbox key
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
