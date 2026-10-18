@@ -7,7 +7,7 @@ spec: none
 spec_sha: none
 red_sha: none
 branch: factory/5-build-side-skills
-pr: none
+pr: https://github.com/jabarihunt/chrysalis/pull/6
 blocked_by: none
 blocks: {}
 prior_status: none
