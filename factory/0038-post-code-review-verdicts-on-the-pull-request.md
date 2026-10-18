@@ -40,3 +40,7 @@ Verified: 71 tests pass, the typecheck passes and fails on a planted type error,
 ### decision from factory-maintainer at 2026-10-18T22:46:27Z
 
 The human, covering 04ade0a: "The entire code review should be in the PR."
+
+### report from factory-maintainer at 2026-10-18T22:46:27Z
+
+Committed 04ade0a. The gate verdict template now holds the whole code review: Findings split into a spec axis and a standards axis, code smells under Not blocking, and a Checks section for the pull request body, trailers and write scopes, earlier gates, and check.ts. code-review.md, gates.md, and ADR 0026 say the verdict holds the whole review. tracker.md and pr.ts now name the account that comment reuse trusts as the one gh is logged in as. A filled-in template passes pr-verdict's body checks, 71 tests pass, and the typecheck passes.
