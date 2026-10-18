@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 3, part 3: Write the build-side skills"
-status: implementing
+status: ready-for-pr
 parent: none
 spec: none
 spec_sha: none
