@@ -21,3 +21,9 @@ Owner: Human and the factory-maintainer
 When: After phase 5
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-18T23:47:29Z
+
+The human, on factory#41: "Factory 41 should not be a blocker to the factory being \"complete\" for launch. That is something we'll tackle later."
+
+Release doesn't wait for factory#41, which stays open in the backlog after release.
