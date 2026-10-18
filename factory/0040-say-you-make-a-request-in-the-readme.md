@@ -18,3 +18,9 @@ prior_status: none
 The README's first paragraph says "You bring a request to a TPM agent." Change it to "You make a request to a TPM agent," which matches the Human row in the pipeline's roles table, "Makes requests." Touches only `README.md` and no ADR.
 
 ## Comments
+
+### report from factory-maintainer at 2026-10-18T22:22:00Z
+
+Committed 23db3da on factory/40-make-a-request. Not pushed.
+
+The README now says "You make a request to a TPM agent." Only README.md changed. Its links still resolve.
