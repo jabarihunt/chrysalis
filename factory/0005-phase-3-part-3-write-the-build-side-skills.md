@@ -6,7 +6,7 @@ parent: none
 spec: none
 spec_sha: none
 red_sha: none
-branch: none
+branch: factory/5-build-side-skills
 pr: none
 blocked_by: none
 blocks: {}
