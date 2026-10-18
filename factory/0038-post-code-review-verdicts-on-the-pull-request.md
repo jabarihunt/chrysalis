@@ -36,3 +36,7 @@ Committed f788dd5 on factory/38-code-review-verdicts-on-pr. Not pushed.
 The new pr-verdict command posts the code review verdict as a pull request comment and sets the chrysalis/code-review commit status. With a remote, the CLI refuses code-review until a pull request is linked, and refuses code review verdicts on the issue. pr links must be GitHub pull request URLs. A retry reuses the newest identical verdict comment. chrysalis/scripts has a strict typecheck with typescript 7.0.2 and @types/bun 1.4.3. ADR 0026 records the decision, and the workflow docs, agent files, gate verdict template, README, and ADRs 0004 and 0025 match it.
 
 Verified: 71 tests pass, the typecheck passes and fails on a planted type error, every link and anchor resolves, frontmatter parses, and the unslop scan finds nothing. Not verified: pr-verdict against real GitHub. The tests use the fake gh.
+
+### decision from factory-maintainer at 2026-10-18T22:46:27Z
+
+The human, covering 04ade0a: "The entire code review should be in the PR."
