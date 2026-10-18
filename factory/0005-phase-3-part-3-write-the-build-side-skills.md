@@ -21,3 +21,7 @@ Owner: Agent
 When: After phase 3, part 1, the tracker CLI
 
 ## Comments
+
+### report from factory-maintainer at 2026-10-18T06:40:26Z
+
+Wrote the five build-side skills in 024c63f on factory/5-build-side-skills, from mattpocock/skills at 49dd158 and pstack at bc14437, the commits UPSTREAM.md already pins. Each skill cites its upstream files, every cited file exists at its pin, and no skill shares 12 or more words in a row with its sources. Links, frontmatter, and the prose scan pass, and the 53 script tests still pass. engineering-principles treats a breach as a judgment call unless the stack profile or the ARD makes it a rule. Six skills remain, for factory#6 and factory#7. Waiting for the human to ask for a push.
