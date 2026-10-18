@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Move the todo list and open questions into the tracker
-status: implementing
+status: ready-for-pr
 parent: none
 spec: none
 spec_sha: none
