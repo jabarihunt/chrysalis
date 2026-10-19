@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Post code review verdicts on the pull request
-status: implementing
+status: ready-for-pr
 parent: none
 spec: none
 spec_sha: none
