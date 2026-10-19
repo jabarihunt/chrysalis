@@ -31,3 +31,7 @@ Wrote the retro and upstream-sync skills from mattpocock/skills at 49dd158 and p
 ### report from factory-maintainer at 2026-10-19T03:29:25Z
 
 Code review verdict: https://github.com/jabarihunt/chrysalis/pull/10#issuecomment-6259011515
+
+### decision from factory-maintainer at 2026-10-19T03:39:00Z
+
+On the code review verdict at https://github.com/jabarihunt/chrysalis/pull/10#issuecomment-6259011515, the factory-maintainer proposed fixing standards findings 5 and 6 this way. For check.ts: until it exists, the code review gate records that it isn't built yet under Checks and doesn't block on it, marked TODO(factory#9). For the models: until phase 4's generated agent files pin each model, the brief states both models, the verdict copies them as attested in the brief, and the factory-maintainer's reports record its model. The human: "I agree with 5 and 6, proceed with the fixes"
