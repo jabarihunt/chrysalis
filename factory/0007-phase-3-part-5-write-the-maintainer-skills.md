@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 3, part 5: Write the maintainer skills"
-status: ready-for-pr
+status: code-review
 parent: none
 spec: none
 spec_sha: none
