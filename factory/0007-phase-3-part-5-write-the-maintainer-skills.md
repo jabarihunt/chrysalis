@@ -1,15 +1,15 @@
 ---
 kind: factory
 title: "Phase 3, part 5: Write the maintainer skills"
-status: code-review
+status: blocked
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/7-maintainer-skills
 pr: https://github.com/jabarihunt/chrysalis/pull/10
-blocked_by: none
-blocks: {}
+blocked_by: code-review
+blocks: {code-review: 1}
 prior_status: none
 ---
 
