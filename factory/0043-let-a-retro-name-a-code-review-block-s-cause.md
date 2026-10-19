@@ -20,3 +20,7 @@ The verdict rules in `chrysalis/workflow/gates.md` keep code review results off 
 Touches `chrysalis/workflow/gates.md`, `chrysalis/skills/retro/SKILL.md`, `chrysalis/workflow/tracker.md`, `chrysalis/workflow/pipeline.md`, and the consequences in ADR 0026.
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-19T04:02:04Z
+
+Asked how a retro should record a code review block, given that code review results stay off the issue. The human: ""results stay off the issue" means the entire result block. one sentence plus the rule that was missed is acceptable. I believe this is option 1."
