@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 3, part 4: Write the test and review skills"
-status: ready-for-pr
+status: done
 parent: none
 spec: none
 spec_sha: none
