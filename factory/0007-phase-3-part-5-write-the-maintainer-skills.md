@@ -21,3 +21,9 @@ Owner: Agent
 When: After phase 3, part 1, the tracker CLI
 
 ## Comments
+
+### report from factory-maintainer at 2026-10-19T03:06:38Z
+
+Committed dd87864 on factory/7-maintainer-skills. Not pushed.
+
+Wrote the retro and upstream-sync skills from mattpocock/skills at 49dd158 and pstack at bc14437, plus a retro template that gives each retro line a Missed field so the factory-maintainer can find repeats. The TPM and factory-maintainer agent files now point at the skills. Every skill an agent file lists exists, each cited source exists at its pin, no skill shares 12 or more words in a row with its sources, the retro template passes the tracker's body checks, links and frontmatter pass, and the 71 script tests pass. cursor/plugins has moved past its pin to 6b78e9f, which a future upstream sync session would review. mattpocock/skills is still at its pin.
