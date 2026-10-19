@@ -31,3 +31,7 @@ Release doesn't wait for factory#41, which stays open in the backlog after relea
 ### decision from factory-maintainer at 2026-10-18T23:51:05Z
 
 Correction to the decision above, which added backslashes to the quote. The human's exact words, on factory#41: "Factory 41 should not be a blocker to the factory being "complete" for launch. That is something we'll tackle later."
+
+### decision from factory-maintainer at 2026-10-19T00:03:12Z
+
+Asked whether the release criterion "The factory's backlog holds no issues" should allow issues marked as after-launch, such as factory#41. The human: "Ok, we'll leave as is and tackle that issue last."
