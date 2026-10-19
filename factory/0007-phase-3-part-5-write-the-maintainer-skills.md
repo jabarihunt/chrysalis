@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 3, part 5: Write the maintainer skills"
-status: approved
+status: implementing
 parent: none
 spec: none
 spec_sha: none
