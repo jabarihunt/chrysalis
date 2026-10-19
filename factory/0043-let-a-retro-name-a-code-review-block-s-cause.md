@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Let a retro name a code review block's cause
-status: approved
+status: implementing
 parent: none
 spec: none
 spec_sha: none
