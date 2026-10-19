@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Say you make a request in the README
-status: ready-for-pr
+status: done
 parent: none
 spec: none
 spec_sha: none
