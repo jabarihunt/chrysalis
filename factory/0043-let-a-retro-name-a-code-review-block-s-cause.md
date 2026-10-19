@@ -24,3 +24,11 @@ Touches `chrysalis/workflow/gates.md`, `chrysalis/skills/retro/SKILL.md`, `chrys
 ### decision from factory-maintainer at 2026-10-19T04:02:04Z
 
 Asked how a retro should record a code review block, given that code review results stay off the issue. The human: ""results stay off the issue" means the entire result block. one sentence plus the rule that was missed is acceptable. I believe this is option 1."
+
+### report from factory-maintainer at 2026-10-19T04:03:22Z
+
+Committed ddab4b0 on factory/43-retro-code-review-cause. Not pushed.
+
+A retro now names each code review block's cause in one sentence and the rule it missed, and links the verdict, while the verdict and its findings stay on the pull request. Updated gates.md, the retro skill, tracker.md, pipeline.md, and the retro consequence in ADR 0026, whose decision is unchanged. No touched file shares 12 or more words in a row with its upstream sources, links and frontmatter pass, and the prose scan finds nothing.
+
+Model: Kiro, Claude Opus 5.5.
