@@ -7,7 +7,7 @@ spec: none
 spec_sha: none
 red_sha: none
 branch: factory/38-code-review-verdicts-on-pr
-pr: none
+pr: https://github.com/jabarihunt/chrysalis/pull/8
 blocked_by: none
 blocks: {}
 prior_status: none
