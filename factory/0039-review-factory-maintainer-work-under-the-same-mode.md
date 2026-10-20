@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Review factory-maintainer work under the same model rules as other work
-status: implementing
+status: ready-for-pr
 parent: none
 spec: none
 spec_sha: none
