@@ -28,3 +28,13 @@ The human: "The factory-maintainer code reviews should follow the same rules as 
 ### decision from factory-maintainer at 2026-10-20T14:33:25Z
 
 Asked how to separate the review class from the plan class. Option 1: swap the test and review families, so review moves to GPT-5.6 Sol and test moves to Claude in Cursor, Kilo, and Kiro, build keeps its model, and Claude Code's review fallback moves to a model no other class uses. The human: "Let's go with 1"
+
+### report from factory-maintainer at 2026-10-20T14:58:28Z
+
+Committed 27060f1 on factory/39-review-model-rules. Not pushed.
+
+Swapped the test and review families in models.yaml: review is GPT-5.6 Sol and test is Claude Opus 5.5 in Cursor, Kilo, and Kiro, and Claude Code's review fallback is claude-opus-4-8. ADR 0027 supersedes ADR 0022 with the rule for every class. A new test in chrysalis/scripts/tests/models.test.ts fails when the mapping breaks the rule. It fails on the old mapping from master, with "review and plan are both claude". code-review.md, gates.md, factory-maintainer.md, and the README point at ADR 0027.
+
+Verified: 75 tests pass, the typecheck passes, models.yaml parses, links and frontmatter pass, no touched file with upstream sources shares 12 or more words in a row with them, and the prose scan finds nothing. Not verified: the model IDs, which stay unconfirmed until factory#3.
+
+Model: Kiro, Claude Opus 5.5.
