@@ -7,7 +7,7 @@ spec: none
 spec_sha: none
 red_sha: none
 branch: factory/42-gate-reblock
-pr: none
+pr: https://github.com/jabarihunt/chrysalis/pull/13
 blocked_by: none
 blocks: {}
 prior_status: none
