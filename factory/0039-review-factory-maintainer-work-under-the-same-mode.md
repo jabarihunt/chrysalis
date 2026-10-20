@@ -24,3 +24,7 @@ Touches ADR 0022, `chrysalis/models.yaml`, and `chrysalis/agents/code-review.md`
 ### decision from factory-maintainer at 2026-10-18T05:22:30Z
 
 The human: "The factory-maintainer code reviews should follow the same rules as non factory-maintainer code reviews"
+
+### decision from factory-maintainer at 2026-10-20T14:33:25Z
+
+Asked how to separate the review class from the plan class. Option 1: swap the test and review families, so review moves to GPT-5.6 Sol and test moves to Claude in Cursor, Kilo, and Kiro, build keeps its model, and Claude Code's review fallback moves to a model no other class uses. The human: "Let's go with 1"
