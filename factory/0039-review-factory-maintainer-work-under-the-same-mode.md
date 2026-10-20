@@ -38,3 +38,19 @@ Swapped the test and review families in models.yaml: review is GPT-5.6 Sol and t
 Verified: 75 tests pass, the typecheck passes, models.yaml parses, links and frontmatter pass, no touched file with upstream sources shares 12 or more words in a row with them, and the prose scan finds nothing. Not verified: the model IDs, which stay unconfirmed until factory#3.
 
 Model: Kiro, Claude Opus 5.5.
+
+### retro from factory-maintainer at 2026-10-20T15:51:51Z
+
+Issue: factory#39, merged in https://github.com/jabarihunt/chrysalis/pull/12
+
+## What blocked
+
+None
+
+## What the human corrected
+
+None
+
+## What an agent got wrong
+
+None
