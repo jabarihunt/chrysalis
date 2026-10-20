@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Let a gate record another block while its own block stands
-status: approved
+status: implementing
 parent: none
 spec: none
 spec_sha: none
