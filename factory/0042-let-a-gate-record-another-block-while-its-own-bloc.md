@@ -30,3 +30,7 @@ The gate that holds a block may now set blocked again with its own --gate, and i
 Verified: 78 tests pass, including new rule, local-tracker, and pr-verdict tests for the rerun, and the typecheck passes. The new tests fail on master's rules.ts with "already has status blocked".
 
 Model: Kiro, Claude Opus 5.5.
+
+### decision from factory-maintainer at 2026-10-20T18:25:11Z
+
+The human asked the factory-maintainer to open the pull request for factory/42-gate-reblock, as a one-time exception to the AGENTS.md rule that humans open and merge pull requests and to factory ADR 0004. Merging stays with the human. The human: "Can you create the PR yourself and add the title, body, etc?"
