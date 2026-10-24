@@ -7,7 +7,7 @@ spec: none
 spec_sha: none
 red_sha: none
 branch: factory/3-kiro-models
-pr: none
+pr: https://github.com/jabarihunt/chrysalis/pull/14
 blocked_by: none
 blocks: {}
 prior_status: none
