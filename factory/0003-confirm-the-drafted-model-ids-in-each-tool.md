@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Confirm the drafted model IDs in each tool
-status: ready-to-merge
+status: done
 parent: none
 spec: none
 spec_sha: none
