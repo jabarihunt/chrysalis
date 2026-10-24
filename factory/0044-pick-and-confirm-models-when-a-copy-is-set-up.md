@@ -26,3 +26,7 @@ Model IDs are confirmed per copy, not in the template. Availability changes over
 Touches `chrysalis/models.yaml`, the README, the factory-maintainer's agent file or a skill for the setup, and the generator. Relates to factory#3, factory#9, factory#13, Q-11, and Q-17. Do it with factory#9, because the generator reads the confirmations.
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-24T21:20:50Z
+
+From factory#3's code review: accepted ADRs may change only by a superseded marker or a path or name fix after a rename, so ADRs 0021 and 0027 keep naming the template's Kiro mapping from when each was written. This issue's ADR should state that each tool's mapping lives in chrysalis/models.yaml, not in ADRs, and that mappings named in earlier ADRs, such as 0027's, were the template's suggestions at the time. The human approved this plan on factory#3: "Lets do option 1"
