@@ -25,3 +25,7 @@ When: Before phase 4
 ### decision from factory-maintainer at 2026-10-24T20:03:26Z
 
 The human asked: "In that case, if we add IDs right now and someone clones the repo in two months, the models may or may not be retired. Is it better to set the IDs when the factory is instantiated?" The factory-maintainer proposed confirming model IDs per copy instead of in the template: the template ships the rules and dated, unconfirmed suggestions, a re-runnable setup step in the copy picks and confirms each tool's models, and the template's own confirmations for its evals don't reach copies. factory#44 tracks the work. The human: "Yes please!"
+
+### decision from factory-maintainer at 2026-10-24T20:24:53Z
+
+The human checked Kiro's model picker on the Power plan and uses only Kiro for now. The factory-maintainer explained that build on Claude means test must move to an open-weight family, because the test gate reviews build's work and the RED review on GPT reviews test's work. The human: "I'd rather use Opus 5.5 where GLM 5 is set (build)." Then: "I definitely want to use Opus 5.5 for build. What other available models are strong for test other than sol 5.6?" The factory-maintainer's proposal, as sent: "Pick the test model, and I'll make the change on a branch. The Kiro entries become build on Claude Opus 5.5, test on your pick, and review staying on GPT-5.6 Sol. I'll record your choice on factory#3." The human: "MiniMax M2.5 for test"
