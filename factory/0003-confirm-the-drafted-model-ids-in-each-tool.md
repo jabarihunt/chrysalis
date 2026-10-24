@@ -49,3 +49,7 @@ After pasting Kilo's model list, as answered by Kilo's chat agent, the human: "T
 ### decision from factory-maintainer at 2026-10-24T20:48:55Z
 
 Clarifying the decision above. The human: "Keep in mind, I mean all factory work being done now, not in future instances of the factory." Building the template, its own sessions, and its evals happen in Kiro. Copies may use any of the four tools, so the factory still supports all four.
+
+### decision from factory-maintainer at 2026-10-24T20:54:26Z
+
+Asked "Should I push factory/3-kiro-models and open a PR, and close factory#3 after the merge?", the human: "Yes". The factory-maintainer opens this pull request at the human's request, an exception to the AGENTS.md rule that humans open pull requests and to factory ADR 0004. Merging stays with the human.
