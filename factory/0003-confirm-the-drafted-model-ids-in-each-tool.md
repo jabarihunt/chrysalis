@@ -29,3 +29,15 @@ The human asked: "In that case, if we add IDs right now and someone clones the r
 ### decision from factory-maintainer at 2026-10-24T20:24:53Z
 
 The human checked Kiro's model picker on the Power plan and uses only Kiro for now. The factory-maintainer explained that build on Claude means test must move to an open-weight family, because the test gate reviews build's work and the RED review on GPT reviews test's work. The human: "I'd rather use Opus 5.5 where GLM 5 is set (build)." Then: "I definitely want to use Opus 5.5 for build. What other available models are strong for test other than sol 5.6?" The factory-maintainer's proposal, as sent: "Pick the test model, and I'll make the change on a branch. The Kiro entries become build on Claude Opus 5.5, test on your pick, and review staying on GPT-5.6 Sol. I'll record your choice on factory#3." The human: "MiniMax M2.5 for test"
+
+### report from factory-maintainer at 2026-10-24T20:26:59Z
+
+Committed 66c3d7f on factory/3-kiro-models. Not pushed.
+
+Checked Kiro against the human's IDE model picker on the Power plan on 2026-10-24. Every model on the list is available on Power. Kiro now maps plan to claude-opus-5.5, build to claude-opus-5.5, test to minimax-m2.5, and review to gpt-5.6-sol, all unconfirmed, as factory#44 asks. ADR 0027's rule holds, and the models.yaml test passes. The IDs follow the pattern in Kiro's agent configuration docs, but no agent file has used them yet, and Kiro fails a wrong pinned ID on the first prompt. So each needs one test prompt once factory#9 generates the Kiro agent files. Cursor, Kilo, and Claude Code stay unchecked, because the human uses only Kiro for now.
+
+ADR 0027 now points to models.yaml for each tool's mapping, and its Kiro consequence and ADR 0021's state the constraint instead of a mapping. Neither decision changes.
+
+Verified: 78 tests pass, the typecheck passes, links and frontmatter pass, and the prose scan finds nothing.
+
+Model: Kiro, Claude Opus 5.5.
