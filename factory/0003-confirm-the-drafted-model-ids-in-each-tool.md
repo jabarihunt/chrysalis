@@ -53,3 +53,7 @@ Clarifying the decision above. The human: "Keep in mind, I mean all factory work
 ### decision from factory-maintainer at 2026-10-24T20:54:26Z
 
 Asked "Should I push factory/3-kiro-models and open a PR, and close factory#3 after the merge?", the human: "Yes". The factory-maintainer opens this pull request at the human's request, an exception to the AGENTS.md rule that humans open pull requests and to factory ADR 0004. Merging stays with the human.
+
+### decision from factory-maintainer at 2026-10-24T21:01:14Z
+
+The human, on pull request 14: "For factory#3, set it for -code-review and I will perform it."
