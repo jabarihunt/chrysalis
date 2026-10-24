@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Confirm the drafted model IDs in each tool
-status: implementing
+status: ready-for-pr
 parent: none
 spec: none
 spec_sha: none
