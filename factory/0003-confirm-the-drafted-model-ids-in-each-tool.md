@@ -41,3 +41,7 @@ ADR 0027 now points to models.yaml for each tool's mapping, and its Kiro consequ
 Verified: 78 tests pass, the typecheck passes, links and frontmatter pass, and the prose scan finds nothing.
 
 Model: Kiro, Claude Opus 5.5.
+
+### decision from factory-maintainer at 2026-10-24T20:47:56Z
+
+After pasting Kilo's model list, as answered by Kilo's chat agent, the human: "That respose was from Kilo's chat agent answering. All factory work until completion will be done in Kiro. We'll add Kilo and Cursor models later."
