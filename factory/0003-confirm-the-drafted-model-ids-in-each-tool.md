@@ -61,3 +61,11 @@ The human, on pull request 14: "For factory#3, set it for -code-review and I wil
 ### decision from factory-maintainer at 2026-10-24T21:18:36Z
 
 On the code review verdict at https://github.com/jabarihunt/chrysalis/pull/14#issuecomment-6389511488, the factory-maintainer offered, as sent: "1. Revert the two ADR edits, and leave the ADRs as written. An accepted ADR is a record of the decision as it was made, so ADR 0027 would keep describing Kiro's mapping at the time. models.yaml, which the test checks, stays the source for the current mapping." and then: "If option 1 is fine, I'll revert the two ADR edits, add the "mappings live in models.yaml" point to factory#44 as a note, and push for the rerun." The human: "Lets do option 1"
+
+### report from factory-maintainer at 2026-10-24T21:20:51Z
+
+Committed f5e2841 on factory/3-kiro-models and pushed it to pull request 14. It reverts the ADR 0021 and 0027 edits that the code review verdict at https://github.com/jabarihunt/chrysalis/pull/14#issuecomment-6389511488 blocked, so the branch now differs from master only in chrysalis/models.yaml. The code review gate needs to rerun on the new head.
+
+Verified: 78 tests pass, the typecheck passes, git diff --check is clean, and git diff master shows no ADR changes.
+
+Model: Kiro, Claude Opus 5.5.
