@@ -6,7 +6,7 @@ parent: none
 spec: none
 spec_sha: none
 red_sha: none
-branch: none
+branch: factory/3-kiro-models
 pr: none
 blocked_by: none
 blocks: {}
