@@ -1,15 +1,15 @@
 ---
 kind: factory
 title: Confirm the drafted model IDs in each tool
-status: code-review
+status: blocked
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/3-kiro-models
 pr: https://github.com/jabarihunt/chrysalis/pull/14
-blocked_by: none
-blocks: {}
+blocked_by: code-review
+blocks: {code-review: 1}
 prior_status: none
 ---
 
