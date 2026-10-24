@@ -45,3 +45,7 @@ Model: Kiro, Claude Opus 5.5.
 ### decision from factory-maintainer at 2026-10-24T20:47:56Z
 
 After pasting Kilo's model list, as answered by Kilo's chat agent, the human: "That respose was from Kilo's chat agent answering. All factory work until completion will be done in Kiro. We'll add Kilo and Cursor models later."
+
+### decision from factory-maintainer at 2026-10-24T20:48:55Z
+
+Clarifying the decision above. The human: "Keep in mind, I mean all factory work being done now, not in future instances of the factory." Building the template, its own sessions, and its evals happen in Kiro. Copies may use any of the four tools, so the factory still supports all four.
