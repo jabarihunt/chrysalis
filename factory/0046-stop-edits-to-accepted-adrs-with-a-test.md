@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Stop edits to accepted ADRs with a test
-status: ready-to-merge
+status: done
 parent: none
 spec: none
 spec_sha: none
