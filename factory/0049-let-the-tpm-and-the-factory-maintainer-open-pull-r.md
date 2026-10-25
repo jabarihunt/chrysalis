@@ -26,3 +26,70 @@ Copying a PR body into GitHub is a manual step for the human on every pull reque
 - Leave the code review gate, the ruleset, the `gh pr create` denial in `chrysalis/templates/agent.md`, and repositories with no remote as they are.
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-25T05:20:47Z
+
+The human: "I'd like to alter the rules so that PRs may be created by the TMP and Factory Maintainer agents, including the title and body. This removed a tifious step from the process. The code review must still be performed by me. Before you make any changes to do this, can you outline what the changes would be?" The factory-maintainer's outline, as sent:
+
+> Here's what the change would touch. Nothing is filed or edited yet. I've read the ADR, the tracker CLI, and the docs, but I haven't drafted any of it.
+>
+> ## Decision record
+>
+> - **ADR 0029, "The TPM and the factory-maintainer open pull requests".** It supersedes ADR 0004, and 0004's status becomes "superseded by 0029". It keeps 0004's guards:
+>   - Only you merge.
+>   - The CLI has no command that approves or merges a PR.
+>   - Agents can't run `gh pr create` directly; they go through the CLI, the same way `pr-verdict` works.
+>   - Agents move to a bot account before any unattended run (Q-09).
+> - **ADR 0026 stays as written.** It says the code review runs "after the human opens the pull request". That ADR is accepted, so ADR 0029 notes that this fact changed instead of editing it. 0026's actual decision, that verdicts go on the PR, still holds.
+> - **Security note.** Agents use your GitHub account, so GitHub will show you as the author of every PR they open. The ruleset requires 0 approvals, so your merge stays the only gate on `master`. That part doesn't change.
+>
+> ## Tracker CLI (`chrysalis/scripts`)
+>
+> - **`pr-open <ref> --title <title> --body-file -`.** Only the TPM, or the factory-maintainer on factory issues, may run it. It requires:
+>   - a remote
+>   - a `branch` field on the issue
+>   - status `ready-for-pr`
+>   - no `pr` link yet
+>
+>   It runs `gh pr create` against `master` and sets the `pr` link itself.
+> - **`pr-edit <ref> [--title] [--body-file]`.** Same permissions. It updates the title or body after a review finding, so you don't have to edit the PR by hand. Both PR #16 and PR #17 needed that.
+> - **Tests** use a stubbed `gh`, like the existing `pr-verdict` tests.
+>
+> ## Workflow docs
+>
+> - **`AGENTS.md`:** "Humans open and merge pull requests" becomes "humans merge pull requests". The TPM and the factory-maintainer open them through the CLI.
+> - **`pipeline.md`:**
+>   - The roles table moves "opens pull requests" from you to the TPM.
+>   - The diagram's "Human opens the pull request" node changes to the TPM.
+>   - Step 12 drops posting the body on the issue.
+>   - Step 13 has the TPM push, set `ready-for-pr`, and run `pr-open`. Step 14 drops the separate link step.
+>   - The Git rules and the human approvals table lose "opening".
+> - **`tracker.md`:** the command table gains the two new commands, and the "no command that opens" sentence changes. The `pr` field row changes from "once the human opens it" to "once the TPM opens it". In the `report` row, I'd remove the PR-body-comment rule from factory#47, because the body lives on the PR now.
+> - **`tpm.md`:** `ready-for-pr` leaves the list of statuses waiting on you.
+> - **`factory-maintainer.md`:**
+>   - Step 6 fills the template, pushes, sets `ready-for-pr`, and opens the PR with `pr-open`.
+>   - Step 8 fixes body findings with `pr-edit`.
+> - **Smaller wording changes:**
+>   - `documentation.md`: the TPM opens the PR with the body.
+>   - `pr-body.md`: the header names who opens the PR, and adds a title rule: imperative, sentence case, under 70 characters.
+>   - The technical-writing skill: "before opening the pull request" changes to "before reviewing and merging".
+>   - The upstream-sync skill: the factory-maintainer opens the PR.
+>   - The README intro: you merge the PRs; you don't open them.
+> - **Unchanged:**
+>   - The code review gate, including "the human starts that run"
+>   - The ruleset
+>   - The `gh pr create` denial in `agent.md`
+>   - Repos with no remote, where no PR exists
+>
+> ## Status `ready-for-pr`
+>
+> I'd keep this status and change its meaning to "pushed and ready, and the TPM opens the PR next". `pr-open` would require it, which checks that the gates and the docs step finished first. Dropping the status would mean code and test changes across the status rules, for little gain.
+>
+> ## Questions before I file it
+>
+> 1. **What does "the code review must still be performed by me" mean?** I read it as: you keep starting the code review agent's run, as now, and you merge. If you also want to review each PR yourself before merge, that's a different rule, so tell me.
+> 2. **Should agents still wait for you to say "push"?** Right now the factory-maintainer pushes only when you ask. I'd recommend pushing and opening the PR without asking. The PR can't merge without you, and the code review still runs. You may still want a checkpoint before anything reaches GitHub, though.
+>
+> This is one factory issue, with two commits: the CLI change, then the docs and the ADR. I'd do it next, ahead of the stack session. Want me to file it with this scope once you've answered the two questions?
+
+The human: "1. Correct 2. I still prefer to say when to push. However, a PR can be created when pushed." So the human keeps starting each code review run and merges. The factory-maintainer still pushes only when the human asks, and opens the pull request right after that push. The app pipeline's push rule is unchanged.
