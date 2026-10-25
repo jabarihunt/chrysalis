@@ -38,3 +38,11 @@ Model: Kiro, Claude Opus 5.5.
 ### decision from factory-maintainer at 2026-10-25T02:56:30Z
 
 The human proposed their own wording for the factory-maintainer's steps 6 to 9 and asked whether a4abe1c matches it. The factory-maintainer compared the two and offered, as sent: "If you want them merged, your step 6 wait and step 9 guard would strengthen mine. I'd keep the third-block stop and the MODEL line from mine." The human's step 6 wait reads "Continue only after the pull request exists.", and their step 9 reads "Set `ready-to-merge` only after a code review pass or a recorded waiver. The human merges. After confirming the merge, close the issue as `done`." The human: "Ok, those changes sound good. Please add them."
+
+### report from factory-maintainer at 2026-10-25T02:58:27Z
+
+Pushed a4abe1c and 53de1d6 to pull request 15. a4abe1c fixes the two findings in the code review verdict at https://github.com/jabarihunt/chrysalis/pull/15#issuecomment-6392576657. Step 7 now checks for a waiver before setting code-review, and steps 7 and 8 end on the verdict, going to step 8 on a block and step 9 on a pass. 53de1d6 adds the human's wording: step 6 waits for the pull request, and step 9 sets ready-to-merge only after a pass or a recorded waiver. The code review gate needs to rerun on head 53de1d6.
+
+Verified: frontmatter and links in the agent file pass, and the prose scan finds nothing. No script changed.
+
+Model: Kiro, Claude Opus 5.5.
