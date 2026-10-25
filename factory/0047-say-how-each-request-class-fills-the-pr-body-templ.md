@@ -142,3 +142,51 @@ Verified: `bun test chrysalis/scripts` passes 80 tests. Every link and anchor in
 The updated PR body follows in the next comment.
 
 Model: Kiro, Claude Opus 5.5.
+
+### report from factory-maintainer at 2026-10-25T04:49:38Z
+
+## Summary
+
+The PR body template now says how each request class fills each section, so a factory pull request no longer has to guess which sections apply. The factory-maintainer drafts factory PR bodies with the technical-writing skill. Every PR body, app or factory, now goes alone in a comment on the issue, and the human copies it from there.
+
+```text
+chrysalis/
+  agents/documentation.md            the TPM posts the body alone, the human copies it
+  agents/factory-maintainer.md       technical-writing skill, step 6 posts the body, writing rule
+  skills/technical-writing/SKILL.md  readers and summary rule cover factory changes
+  templates/pr-body.md               each section says how each request class fills it
+  workflow/pipeline.md               steps 12 and 13: the TPM posts the body, the human copies it
+  workflow/tracker.md                a PR body gets a report comment of its own
+```
+
+Issue: factory#47, which also does factory#48
+Spec: None
+
+## Acceptance criteria
+
+None. The code review checks the bodies of factory#47 and factory#48 and their decision comments.
+
+## Changes
+
+- Templates: in `chrysalis/templates/pr-body.md`, the header comment says who fills the body in and who posts it, for app work and for a factory change, and that the human copies it from the issue. The Summary, Spec, Acceptance criteria, Changes, and Gate verdicts sections each say what slices, small changes, bugs, docs-only work, and factory changes put there. Gate verdicts leave out the code review, whose verdict is on the pull request.
+- Agents: `chrysalis/agents/factory-maintainer.md` lists the technical-writing skill. Step 6 fills the template and posts the body alone in a `report` comment on the issue before the push. The rule on writing for people names pull request bodies. `chrysalis/agents/documentation.md` says the TPM posts the body alone.
+- Skills: `chrysalis/skills/technical-writing/SKILL.md` names the factory-maintainer as a reader, and its summary rule covers factory changes.
+- Workflow: in `chrysalis/workflow/pipeline.md`, step 12 has the documentation agent return the body and the TPM post it, and step 13 has the human copy it from the issue. Before, step 12 said the documentation agent posts it, which the tracker CLI refuses, because only the TPM posts `report` comments. In `chrysalis/workflow/tracker.md`, the `report` row says a PR body gets a comment of its own.
+
+## Gate verdicts
+
+None.
+
+## How to check it
+
+```sh
+bun test chrysalis/scripts
+git diff master...factory/47-pr-body-by-class
+```
+
+Before, the Summary asked what a user can do, and Acceptance criteria and Gate verdicts held only the app tables. After, each of those sections says what a factory change writes. To see who may post a `report` comment, read `COMMENT_TYPES` in `chrysalis/scripts/lib/tracker/rules.ts`. This body came from the new step 6, posted on factory#47.
+
+## Risks and follow-ups
+
+- Easy to undo: six Markdown files change, and no script or data does.
+- factory#48 closes when this merges.
