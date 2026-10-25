@@ -24,3 +24,13 @@ Make every factory pull request go through the code review gate. The human may w
 ### decision from factory-maintainer at 2026-10-24T21:01:14Z
 
 The human asked: "According to the workflow, should a code review be performed?" The factory-maintainer's recommendation, as sent: "I'd settle it like this: every factory PR gets the code review gate, matching gates.md, ADR 0027, and your factory#39 decision. You can waive it on a given PR, recorded as a decision comment, the way you did for PR #11. The fix would update the factory-maintainer's steps, the factory flow in tracker.md, and ADR 0026's consequence. I'd file it as its own factory issue." The human: "Let's go with your recomendation."
+
+### report from factory-maintainer at 2026-10-25T01:40:05Z
+
+Committed a0d4775 on factory/45-review-factory-prs. Not pushed.
+
+Every factory pull request now goes through the code review gate, and the human may waive it for one pull request with a decision comment. The factory-maintainer's steps 6 to 9 cover linking the pull request, briefing the code review agent, fixing findings on a block, and setting ready-to-merge after a pass or a waiver. gates.md and tracker.md's factory flow match, and the code-review skill names a factory change's spec, the issue and its decision comments, and its standards. ADR 0028 records the decision. The issue asked for an edit to ADR 0026's consequence, but the ADR template allows only a superseded marker and path or name fixes in an accepted ADR, the rule factory#3's review enforced, so ADR 0028 states that 0026's reason no longer holds.
+
+Verified: links, anchors, and frontmatter pass, ADR 0028 cites no tracker reference, the code-review skill and gates.md share no run of 12 or more words with their upstream sources, and the prose scan finds nothing. No script changed.
+
+Model: Kiro, Claude Opus 5.5.
