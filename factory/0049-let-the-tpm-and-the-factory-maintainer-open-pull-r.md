@@ -93,3 +93,16 @@ The human: "I'd like to alter the rules so that PRs may be created by the TMP an
 > This is one factory issue, with two commits: the CLI change, then the docs and the ADR. I'd do it next, ahead of the stack session. Want me to file it with this scope once you've answered the two questions?
 
 The human: "1. Correct 2. I still prefer to say when to push. However, a PR can be created when pushed." So the human keeps starting each code review run and merges. The factory-maintainer still pushes only when the human asks, and opens the pull request right after that push. The app pipeline's push rule is unchanged.
+
+### report from factory-maintainer at 2026-10-25T05:30:41Z
+
+Committed 69e8e3a and 450ce2d on factory/49-agents-open-prs.
+
+- 69e8e3a, the tracker CLI: `pr-open <ref> --title --body-file` opens the issue's pull request into `master` with `gh pr create` and sets the `pr` field. Only the TPM, or the factory-maintainer for factory issues, may run it. It refuses to run without a remote, unless the issue is `ready-for-pr` with a linked branch and no linked pull request, unless this clone's `origin/<branch>` exists and matches the local branch, and unless the title is one line of 70 characters or fewer and the body has the `Issue: <ref>` line. If linking fails after the pull request opens, the error names the URL to link. `pr-edit <ref> [--title] [--body-file]` changes the title or body with the same checks, only while the issue is `ready-for-pr`, `code-review`, or blocked by the code review gate, and only on an open pull request. Neither approves or merges. The fake gh learned `gh pr create` and `gh pr edit`, and `tracker-pr-open.test.ts` adds 8 tests.
+- 450ce2d, the docs: ADR 0029 supersedes ADR 0004, with its fingerprint added. ADR 0004's status line is the only change to it, and ADR 0026 is unchanged. `AGENTS.md`, `README.md`, `pipeline.md` (roles, diagram, steps 12 to 14, statuses, human approvals, Git), `tracker.md` (commands, a new Pull requests section, the `pr` field, the `report` row), `tpm.md`, `factory-maintainer.md` steps 6 and 8, `documentation.md`, `pr-body.md` with the title rule, the technical-writing skill, and the upstream-sync skill now match. The rule from factory#47 that posts a PR body alone on the issue is gone.
+
+Verified: `bun test chrysalis/scripts` passes 88 tests, and the typecheck passes. Every link and anchor in the 12 changed Markdown files resolves, and their frontmatter parses. The prose scan of the diff found nothing. The technical-writing and upstream-sync skills share no run of 12 or more words with their upstream sources at the pinned commits.
+
+Not verified: `pr-open` and `pr-edit` against real GitHub. The tests use the fake gh. The first real run is this issue's own pull request, if the human agrees.
+
+Model: Kiro, Claude Opus 5.5.
