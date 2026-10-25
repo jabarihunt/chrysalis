@@ -1,15 +1,15 @@
 ---
 kind: factory
 title: Run the code review gate on every factory pull request
-status: code-review
+status: blocked
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/45-review-factory-prs
 pr: https://github.com/jabarihunt/chrysalis/pull/15
-blocked_by: none
-blocks: {}
+blocked_by: code-review
+blocks: {code-review: 1}
 prior_status: none
 ---
 
