@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Say how each request class fills the PR body template
-status: implementing
+status: ready-for-pr
 parent: none
 spec: none
 spec_sha: none
