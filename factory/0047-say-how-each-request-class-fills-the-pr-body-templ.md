@@ -1,15 +1,15 @@
 ---
 kind: factory
 title: Say how each request class fills the PR body template
-status: code-review
+status: blocked
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/47-pr-body-by-class
 pr: https://github.com/jabarihunt/chrysalis/pull/17
-blocked_by: none
-blocks: {}
+blocked_by: code-review
+blocks: {code-review: 1}
 prior_status: none
 ---
 
