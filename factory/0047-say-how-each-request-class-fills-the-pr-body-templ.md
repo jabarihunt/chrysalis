@@ -127,3 +127,18 @@ Before, the Summary asked what a user can do, and Acceptance criteria and Gate v
 ### decision from factory-maintainer at 2026-10-25T04:49:19Z
 
 The human, about factory#48: "What changes are required for factory#48? We should do them in 47 if they are minor." They're minor, and the tracker CLI settles the owner: only the TPM, or the factory-maintainer on factory issues, may post `report` comments. So factory#47 also does factory#48: the documentation agent returns the body in its report, the TPM posts it alone in a `report` comment, and the human copies it from there. Commit f632114.
+
+### report from factory-maintainer at 2026-10-25T04:49:28Z
+
+Committed f632114 on factory/47-pr-body-by-class, which does factory#48. This replaces the PR body posted earlier, which said factory#48 wasn't fixed.
+
+- `chrysalis/workflow/pipeline.md` step 12: the documentation agent returns the PR body in its report, and the TPM posts it alone in a `report` comment. Step 13: the TPM points the human to that comment, and the human copies the body from there.
+- `chrysalis/templates/pr-body.md`: the header comment says the TPM posts an app PR body, and the factory-maintainer posts a factory one.
+- `chrysalis/workflow/tracker.md`: the `report` row says a PR body goes alone in a comment of its own.
+- `chrysalis/agents/documentation.md`: the Report section says the TPM posts the body alone, and the human copies it from there.
+
+Verified: `bun test chrysalis/scripts` passes 80 tests. Every link and anchor in the six changed files resolves, and the frontmatter parses. The prose scan of the diff found nothing. A search for "PR body" and "pull request body" in `chrysalis/`, `README.md`, and `AGENTS.md` finds no other text about who posts the body.
+
+The updated PR body follows in the next comment.
+
+Model: Kiro, Claude Opus 5.5.
