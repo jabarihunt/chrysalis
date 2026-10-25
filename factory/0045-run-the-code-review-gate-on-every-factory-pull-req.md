@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Run the code review gate on every factory pull request
-status: implementing
+status: ready-for-pr
 parent: none
 spec: none
 spec_sha: none
