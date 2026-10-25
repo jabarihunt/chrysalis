@@ -79,3 +79,47 @@ Checked and left alone: `chrysalis/agents/documentation.md` step 5, and `chrysal
 The PR body follows in the next comment.
 
 Model: Kiro, Claude Opus 5.5.
+
+### report from factory-maintainer at 2026-10-25T04:42:36Z
+
+## Summary
+
+The PR body template now says how each request class fills each section, so a factory pull request no longer has to guess which sections apply. The factory-maintainer drafts factory PR bodies with the technical-writing skill, and posts each one on the issue for the human to copy.
+
+```text
+chrysalis/
+  agents/factory-maintainer.md       technical-writing skill, step 6 posts the body, writing rule
+  skills/technical-writing/SKILL.md  readers and summary rule cover factory changes
+  templates/pr-body.md               each section says how each request class fills it
+```
+
+Issue: factory#47
+Spec: None
+
+## Acceptance criteria
+
+None. The code review checks the issue body and its decision comments.
+
+## Changes
+
+- Templates: in `chrysalis/templates/pr-body.md`, the header comment names who fills the body in for app work and for a factory change, and says the human copies it from the issue. The Summary, Spec, Acceptance criteria, Changes, and Gate verdicts sections each say what slices, small changes, bugs, docs-only work, and factory changes put there. Gate verdicts leave out the code review, whose verdict is on the pull request.
+- Agents: `chrysalis/agents/factory-maintainer.md` lists the technical-writing skill. Step 6 fills the template and posts the body alone in a `report` comment on the issue before the push. The rule on writing for people names pull request bodies.
+- Skills: `chrysalis/skills/technical-writing/SKILL.md` names the factory-maintainer as a reader, and its summary rule covers factory changes.
+
+## Gate verdicts
+
+None.
+
+## How to check it
+
+```sh
+bun test chrysalis/scripts
+git diff master...factory/47-pr-body-by-class
+```
+
+Before, the Summary asked what a user can do, and Acceptance criteria and Gate verdicts held only the app tables. After, each of those sections says what a factory change writes. This body came from the new step 6, posted on factory#47.
+
+## Risks and follow-ups
+
+- Easy to undo: three Markdown files change, and no script or data does.
+- Not fixed here: the pipeline and the template say the documentation agent posts an app PR body on the issue, and the documentation agent's file says the TPM does. factory#48 tracks it.
