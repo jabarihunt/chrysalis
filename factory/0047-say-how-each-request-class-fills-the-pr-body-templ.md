@@ -63,3 +63,19 @@ This settles the open item on who drafts a factory pull request's body. Asked wh
 > Its write scope wouldn't need to change, because the body goes in the report, not in a file.
 
 The human: "Let's go with your recommendation." So factory#47 also adds the technical-writing skill to `chrysalis/agents/factory-maintainer.md`, has step 6 post the body on the issue before the human opens the pull request, and updates the template's header comment to match.
+
+### report from factory-maintainer at 2026-10-25T04:42:25Z
+
+Committed 2e7653b on factory/47-pr-body-by-class.
+
+- `chrysalis/templates/pr-body.md`: the header comment says the documentation agent fills the body in for app work and the factory-maintainer for a factory change, and that the human copies it from the issue. Summary, Spec, Acceptance criteria, Changes, and Gate verdicts each say how each request class fills them, as the first decision comment lists. Gate verdicts leave out the code review for every class. How to check it, and Risks and follow-ups, are unchanged.
+- `chrysalis/agents/factory-maintainer.md`: the technical-writing skill is in its skill list. Step 6 fills the template and posts the body alone in a `report` comment on the issue before the push. The rule on writing for people now names pull request bodies and the skill.
+- `chrysalis/skills/technical-writing/SKILL.md`: the description, the readers, and the summary rule cover the factory-maintainer and factory changes. The `changes` line names the factory-maintainer.
+
+Verified: `bun test chrysalis/scripts` passes 80 tests. The frontmatter of the agent file and the skill parses, and every skill path in the agent file exists. The new link to the PR body template resolves. The prose scan of the diff found nothing. The skill shares no run of 12 or more words with either upstream source at its pinned commit.
+
+Checked and left alone: `chrysalis/agents/documentation.md` step 5, and `chrysalis/workflow/pipeline.md` steps 12 and 13. None goes stale. Found while checking them: the pipeline and the template say the documentation agent posts an app PR body on the issue, but the documentation agent's file says the TPM does. That conflict was there before this change, so I filed it as factory#48.
+
+The PR body follows in the next comment.
+
+Model: Kiro, Claude Opus 5.5.
