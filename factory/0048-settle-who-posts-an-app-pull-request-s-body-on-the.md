@@ -20,3 +20,7 @@ Two files disagree about who posts an app pull request's body on the issue. Step
 Pick one owner, and make the pipeline, the template, and the documentation agent's file agree. The documentation agent has the `tracker` shell, so either works.
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-25T04:49:19Z
+
+The human: "What changes are required for factory#48? We should do them in 47 if they are minor." The tracker CLI lets only the TPM post `report` comments, so the TPM posts the body. factory#47 makes the change in f632114, and this issue closes when factory#47 merges.
