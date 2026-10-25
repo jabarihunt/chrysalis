@@ -123,3 +123,7 @@ Before, the Summary asked what a user can do, and Acceptance criteria and Gate v
 
 - Easy to undo: three Markdown files change, and no script or data does.
 - Not fixed here: the pipeline and the template say the documentation agent posts an app PR body on the issue, and the documentation agent's file says the TPM does. factory#48 tracks it.
+
+### decision from factory-maintainer at 2026-10-25T04:49:19Z
+
+The human, about factory#48: "What changes are required for factory#48? We should do them in 47 if they are minor." They're minor, and the tracker CLI settles the owner: only the TPM, or the factory-maintainer on factory issues, may post `report` comments. So factory#47 also does factory#48: the documentation agent returns the body in its report, the TPM posts it alone in a `report` comment, and the human copies it from there. Commit f632114.
