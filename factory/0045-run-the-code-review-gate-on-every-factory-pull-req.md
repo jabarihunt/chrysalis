@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Run the code review gate on every factory pull request
-status: ready-to-merge
+status: done
 parent: none
 spec: none
 spec_sha: none
