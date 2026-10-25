@@ -241,3 +241,9 @@ Before, the Summary asked what a user can do, and Acceptance criteria and Gate v
 - The change is easy to undo. Six Markdown files change, and no script or data does.
 - It changes the docs step for the TPM and the documentation agent, and what the code review expects of every PR body.
 - factory#48 closes when this merges.
+
+### report from factory-maintainer at 2026-10-25T05:06:37Z
+
+The human replaced the body of PR #17 with the body posted in the previous comment, for the findings in the code review verdict (https://github.com/jabarihunt/chrysalis/pull/17#issuecomment-6393683238). No files changed, so the head stays f632114. Verified: the body on GitHub matches that comment. Ready for a rerun.
+
+Model: Kiro, Claude Opus 5.5.
