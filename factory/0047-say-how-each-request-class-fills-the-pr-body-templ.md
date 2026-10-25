@@ -50,3 +50,16 @@ The human asked: "Yes, we should add language that dictates how that section sho
 > I'd file this as its own issue, separate from factory#46, and do it right after factory#46 merges. That puts it ahead of the stack session in the agreed order. Want me to file it with this scope?
 
 The human: "Why can't the factory-maintainer call the documentation agent to make the required changes?" and "The other changes look good, we can complete them after factory#46 as recommended". So every item except the header comment is approved, and the header comment item waits on the answer to the question.
+
+### decision from factory-maintainer at 2026-10-25T04:03:15Z
+
+This settles the open item on who drafts a factory pull request's body. Asked why the documentation agent can't do it, the factory-maintainer explained why it isn't set up that way and recommended, as sent:
+
+> **My recommendation:** the factory-maintainer keeps drafting factory PR bodies, adds the technical-writing skill to its skill list, and posts each body on the issue for you to copy. If you'd rather use the documentation agent, that needs three changes:
+> - its description and steps would allow a PR-body-only run for factory changes
+> - the factory-maintainer's step 6 would brief it
+> - the factory-maintainer would post the body from its report on the issue
+>
+> Its write scope wouldn't need to change, because the body goes in the report, not in a file.
+
+The human: "Let's go with your recommendation." So factory#47 also adds the technical-writing skill to `chrysalis/agents/factory-maintainer.md`, has step 6 post the body on the issue before the human opens the pull request, and updates the template's header comment to match.
