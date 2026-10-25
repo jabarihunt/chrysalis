@@ -106,3 +106,59 @@ Verified: `bun test chrysalis/scripts` passes 88 tests, and the typecheck passes
 Not verified: `pr-open` and `pr-edit` against real GitHub. The tests use the fake gh. The first real run is this issue's own pull request, if the human agrees.
 
 Model: Kiro, Claude Opus 5.5.
+
+### report from factory-maintainer at 2026-10-25T05:33:43Z
+
+## Summary
+
+The TPM, and the factory-maintainer for factory work, now open each pull request with its title and body through `tracker pr-open`. The human still merges, starts each code review run, and says when the factory-maintainer pushes.
+
+```text
+chrysalis/
+  scripts/tracker.ts                     pr-open and pr-edit commands
+  scripts/lib/tracker/rules.ts           who may open or edit, and the checks before gh runs
+  scripts/lib/tracker/pr.ts              the gh pr create and gh pr edit calls
+  scripts/tests/tracker-pr-open.test.ts  8 tests against the fake gh
+  docs/adr/0029-...                      supersedes ADR 0004
+  workflow/, agents/, templates/, skills/ say who opens pull requests now
+```
+
+Issue: factory#49
+Spec: None
+
+## Acceptance criteria
+
+None. The code review checks the issue body and its decision comments.
+
+## Changes
+
+- Agents: `tpm.md` no longer waits on the human at `ready-for-pr`, and fixes title or body findings with `pr-edit`. In `factory-maintainer.md`, step 6 opens the pull request right after the push the human asks for. Step 8 fixes title or body findings with `pr-edit`. `documentation.md` says the TPM opens the pull request with its body.
+- Skills: the technical-writing skill says the human reads the body before reviewing and merging. The upstream-sync skill has the factory-maintainer open the pull request.
+- Workflow: in `pipeline.md`, the roles, the diagram, and steps 12 to 14 say the TPM opens pull requests. So do the `ready-for-pr` status, the human approvals table, and the Git rules. `tracker.md` lists both commands and adds a Pull requests section. It also drops the factory#47 rule that put the PR body on the issue.
+- Templates: `pr-body.md` says who opens the pull request, and asks for a title of 70 characters or fewer, as an imperative sentence.
+- Scripts and tests: `pr-open` checks the agent, the issue, the pushed branch, the title, and the body's `Issue:` line before it calls `gh pr create`. Then it links the pull request. `pr-edit` changes the title or body until the code review passes. Neither approves or merges.
+- ADRs: ADR 0029 supersedes ADR 0004 and keeps its guards against agent merges. ADR 0004's status line is its only change, and ADR 0026 is unchanged.
+- Docs: `AGENTS.md` and the README say the human merges the pull requests that the TPM opens.
+
+## Gate verdicts
+
+None.
+
+## How to check it
+
+```sh
+bun test chrysalis/scripts
+bun run --cwd chrysalis/scripts typecheck
+git diff --stat master...factory/49-agents-open-prs
+```
+
+The tests report 88 pass and 0 fail. The typecheck prints only `tsc --project .`, with no errors. The diff stat shows 18 files changed, with 406 insertions and 36 deletions.
+
+Before, the human copied each PR body into GitHub and opened the pull request. After, the TPM or the factory-maintainer opens it with `tracker pr-open`. The human opened this one by hand, under the rules on `master`.
+
+## Risks and follow-ups
+
+- Reverting the two commits restores the old rule, including ADR 0004's status line. No data changes.
+- Agents use the human's GitHub account, so GitHub shows the human as the author of every pull request they open. The ruleset requires no approvals, so the human's merge stays the only gate on `master`.
+- `pr-open` and `pr-edit` have run only against the fake gh. Their first run against GitHub is the next factory change's pull request.
+- Agents still need a bot account before any unattended run. Q-09 tracks it.
