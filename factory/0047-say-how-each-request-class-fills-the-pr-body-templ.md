@@ -29,3 +29,24 @@ Open: who drafts a factory pull request's body, and where the human copies it fr
 Do this after factory#46 merges. Check `chrysalis/agents/documentation.md` step 5, the technical-writing skill's pull request section, and `chrysalis/workflow/pipeline.md` steps 12 and 13 for text that the change makes stale.
 
 ## Comments
+
+### decision from factory-maintainer at 2026-10-25T03:53:59Z
+
+The human asked: "Yes, we should add language that dictates how that section should be populated based on factory and non-factory changes. Should any other sections be updated in the same way? What are your recommendations?" The factory-maintainer's proposal, as sent:
+
+> Yes, more sections need the same treatment. Most of them assume a slice. Here's what I'd change in `chrysalis/templates/pr-body.md`, section by section:
+>
+> - **Header comment.** It says only the documentation agent fills the template in. Add that for a factory change, the factory-maintainer fills it in and posts it on the issue, as the documentation agent does for an app. Then you'd copy the body from the issue instead of from chat. That would have prevented today's cut-off body. Step 6 of `factory-maintainer.md` would need a matching line.
+> - **Summary.** "What a user can do" doesn't fit factory work. For a factory change, say what changes for the agents or for you as the person running the factory.
+> - **Spec line.** Add factory changes to the list that writes "None".
+> - **Acceptance criteria.** Spell out each class:
+>   - slices and small changes with criteria: the table
+>   - bugs: the regression test and the criterion it protects
+>   - small changes without criteria, docs-only work, and factory changes: "None". For factory work, add that the code review checks the issue body and its `decision` comments.
+> - **Changes.** "Grouped by layer: database, backend, frontend" is app-only. For a factory change, group by area: agents, skills, workflow, templates, scripts and tests, ADRs, tool config, and docs.
+> - **Gate verdicts.** List only the gates that ran before the PR opened, using the "Applies to" column in `gates.md`. Write "None" when none ran, which covers factory changes and docs-only work. Leave the code review out for every class, because its verdict already lives on the PR. The "Code review | Pending" row I added to PR #16 is the kind of row that goes stale.
+> - **How to check it, and Risks and follow-ups.** These work for every class. I'd leave them alone.
+>
+> I'd file this as its own issue, separate from factory#46, and do it right after factory#46 merges. That puts it ahead of the stack session in the agreed order. Want me to file it with this scope?
+
+The human: "Why can't the factory-maintainer call the documentation agent to make the required changes?" and "The other changes look good, we can complete them after factory#46 as recommended". So every item except the header comment is approved, and the header comment item waits on the answer to the question.
