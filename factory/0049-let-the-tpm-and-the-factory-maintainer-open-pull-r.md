@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Let the TPM and the factory-maintainer open pull requests
-status: ready-for-pr
+status: code-review
 parent: none
 spec: none
 spec_sha: none
