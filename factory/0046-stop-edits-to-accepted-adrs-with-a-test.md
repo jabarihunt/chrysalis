@@ -43,3 +43,9 @@ Verified: `bun test chrysalis/scripts` passes 80 tests, and the typecheck passes
 Not covered: app ADRs in `apps/<app>/docs/adr/`. factory#9's `check.ts` covers them when it compares against master. Until `check.ts` exists, a code review runs the test only when its brief's VERIFY lists it.
 
 Model: Kiro, Claude Opus 5.5.
+
+### report from factory-maintainer at 2026-10-25T03:36:39Z
+
+The human replaced the body of PR #16 with a new draft for the finding in the code review verdict (https://github.com/jabarihunt/chrysalis/pull/16#issuecomment-6392949440). No files changed, so the head stays 620ac57. Verified: the body on GitHub matches the draft. Ready for a rerun.
+
+Model: Kiro, Claude Opus 5.5.
