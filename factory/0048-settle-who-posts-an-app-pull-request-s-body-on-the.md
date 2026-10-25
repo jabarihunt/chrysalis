@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Settle who posts an app pull request's body on the issue
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
