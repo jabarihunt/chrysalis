@@ -1,14 +1,14 @@
 ---
 kind: factory
 title: Stop edits to accepted ADRs with a test
-status: blocked
+status: code-review
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/46-adr-guard
 pr: https://github.com/jabarihunt/chrysalis/pull/16
-blocked_by: code-review
+blocked_by: none
 blocks: {code-review: 1}
 prior_status: none
 ---
