@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Say how each request class fills the PR body template
-status: code-review
+status: ready-to-merge
 parent: none
 spec: none
 spec_sha: none
