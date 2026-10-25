@@ -34,3 +34,7 @@ Every factory pull request now goes through the code review gate, and the human 
 Verified: links, anchors, and frontmatter pass, ADR 0028 cites no tracker reference, the code-review skill and gates.md share no run of 12 or more words with their upstream sources, and the prose scan finds nothing. No script changed.
 
 Model: Kiro, Claude Opus 5.5.
+
+### decision from factory-maintainer at 2026-10-25T02:56:30Z
+
+The human proposed their own wording for the factory-maintainer's steps 6 to 9 and asked whether a4abe1c matches it. The factory-maintainer compared the two and offered, as sent: "If you want them merged, your step 6 wait and step 9 guard would strengthen mine. I'd keep the third-block stop and the MODEL line from mine." The human's step 6 wait reads "Continue only after the pull request exists.", and their step 9 reads "Set `ready-to-merge` only after a code review pass or a recorded waiver. The human merges. After confirming the merge, close the issue as `done`." The human: "Ok, those changes sound good. Please add them."
