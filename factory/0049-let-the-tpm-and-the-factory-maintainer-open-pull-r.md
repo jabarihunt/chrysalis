@@ -220,3 +220,14 @@ Before, the human copied each PR body into GitHub and opened the pull request. A
 - The GitHub tracker reads origin with the same stricter check when `app.yaml` sets no `tracker.repo`. An origin in another form, such as `http://` or `git://`, now needs `tracker.repo`.
 - `pr-open` and `pr-edit` have run only against the fake gh. Their first run against GitHub is the next factory change's pull request.
 - Agents still need a bot account before any unattended run. Q-09 tracks it.
+
+### report from factory-maintainer at 2026-10-27T02:49:27Z
+
+Fixed the findings in the code review verdict (https://github.com/jabarihunt/chrysalis/pull/18#issuecomment-6394055734) in 3210450, and a problem that fix introduced in b7d5a38. The human pushed both, so the head of PR #18 is b7d5a38. The human also replaced the PR body with the one in the previous comment. Verified: the body on GitHub matches that comment.
+
+- 3210450: `parseRepoUrl` reads origin only from a URL that starts with one of git's GitHub forms. `pr-open` refuses a clone that has `origin/<branch>` but no local branch. A title with any control character, carriage returns included, is refused. The body needs `Issue: <ref>` exactly, on a line of its own. The pipeline's Git rule names the factory-maintainer next to the TPM, and the tracker guide lists the checks.
+- b7d5a38: the anchored check refused `https://<user or token>@github.com/` origins, which the old check read, and both refusals printed the whole origin URL, token included. It now reads that form, still requiring the host `github.com`, and the `pr-open` and GitHub adapter errors show `***` in place of a username or token.
+
+Verified: `bun test chrysalis/scripts` passes 93 tests, and the typecheck passes. The new tests in each commit failed on the code before it. The prose scan of the diff found nothing. Ready for a rerun.
+
+Model: Kiro, Claude Opus 5.5.
