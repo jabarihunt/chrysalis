@@ -289,3 +289,15 @@ Before, the human copied each PR body into GitHub and opened the pull request. A
 - The GitHub tracker reads origin with the same stricter check when `app.yaml` sets no `tracker.repo`. An origin in another form, such as `http://` or `git://`, now needs `tracker.repo`.
 - `pr-open` and `pr-edit` have run only against the fake gh. Their first run against GitHub is the next factory change's pull request.
 - Agents still need a bot account before any unattended run. Q-09 tracks it.
+
+### report from factory-maintainer at 2026-10-28T01:33:48Z
+
+Fixed the findings in the second code review verdict (https://github.com/jabarihunt/chrysalis/pull/18#issuecomment-6432574861) in f81fdfb. The human pushed it, so the head of PR #18 is f81fdfb. The human also replaced the PR body with the one in the previous comment. Verified: the body on GitHub matches that comment.
+
+- The title check runs on the title as given, before trimming, and refuses U+0000 to U+001F, U+007F to U+009F, U+2028, and U+2029. Only spaces are trimmed after it.
+- The body's `Issue: <ref>` line must match exactly. The check reads the lines before the body is trimmed, so trailing spaces on a last line still fail.
+- When `pr-open` or the GitHub adapter refuses origin, the error lists the URL forms that work and leaves out origin's URL. `redactUrl` and its test are gone. The tracker guide's Pull requests section says so, and states the title and body rules as the code checks them.
+
+Verified: `bun test chrysalis/scripts` passes 94 tests, and the typecheck passes. The four new or changed tests fail on b7d5a38's code. Four origins that carry a username or token, including the scp-like `user@host:path` form, run through both `pr-open` and the GitHub adapter, and none prints the secret. The prose scan of the diff found nothing. Ready for a rerun.
+
+Model: Kiro, Claude Opus 5.5.
