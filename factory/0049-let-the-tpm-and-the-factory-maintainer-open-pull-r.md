@@ -301,3 +301,13 @@ Fixed the findings in the second code review verdict (https://github.com/jabarih
 Verified: `bun test chrysalis/scripts` passes 94 tests, and the typecheck passes. The four new or changed tests fail on b7d5a38's code. Four origins that carry a username or token, including the scp-like `user@host:path` form, run through both `pr-open` and the GitHub adapter, and none prints the secret. The prose scan of the diff found nothing. Ready for a rerun.
 
 Model: Kiro, Claude Opus 5.5.
+
+### decision from factory-maintainer at 2026-10-28T02:23:43Z
+
+The code review gate blocked a third time on PR #18 (https://github.com/jabarihunt/chrysalis/pull/18#issuecomment-6458600294), so the factory-maintainer stopped and asked the human how to proceed. Its options, as sent:
+
+> 1. **An edit withdraws the pass (my recommendation).** After `pr-edit` changes the title or body, it sets `chrysalis/code-review` on the head commit to `pending`, with "Title or body changed after the last verdict. Rerun the code review." This follows the existing rule in `gates.md`: a pass holds only while the gate's inputs stay the same, and the code review gate reads the PR body. It closes every path, including the status round-trip, because the status lives on GitHub where you merge. I'd add a test for pass, then edit, then a pending status. I'd also fix the mislabeled test and update the tracker guide, the ADR 0029 wording, and the TPM and factory-maintainer steps to say that an edit needs a rerun. This adds a fourth review.
+> 2. **Remove `pr-edit` from this PR.** Keep `pr-open`, which is what you asked for. A title or body finding would again mean you edit the PR by hand. That has happened on three of the last four PRs, but this option has the least code and the lowest chance of another block.
+> 3. **Waive the gate for this PR**, as ADR 0028 allows. I don't recommend it. It would merge a known gap, and fixing it later would need the new factory issue you've asked me not to create.
+
+The human: "Option 1". Earlier, the human said not to create a new factory issue for these findings, so the fix stays on factory#49.
