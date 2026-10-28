@@ -1,14 +1,14 @@
 ---
 kind: factory
 title: Let the TPM and the factory-maintainer open pull requests
-status: blocked
+status: code-review
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/49-agents-open-prs
 pr: https://github.com/jabarihunt/chrysalis/pull/18
-blocked_by: code-review
+blocked_by: none
 blocks: {code-review: 3}
 prior_status: none
 ---
