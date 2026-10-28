@@ -369,3 +369,16 @@ Before, the human copied each PR body into GitHub and opened the pull request. A
 - The GitHub tracker reads origin with the same stricter check when `app.yaml` sets no `tracker.repo`. An origin in another form, such as `http://` or `git://`, now needs `tracker.repo`.
 - `pr-open` and `pr-edit` have run only against the fake gh. Their first run against GitHub is the next factory change's pull request.
 - Agents still need a bot account before any unattended run. Q-09 tracks it.
+
+### report from factory-maintainer at 2026-10-28T02:41:45Z
+
+Fixed the finding in the third code review verdict (https://github.com/jabarihunt/chrysalis/pull/18#issuecomment-6458600294) in d0377b3, as the human chose in the decision comment above. The human pushed it, so the head of PR #18 is d0377b3. The human also replaced the PR body with the one in the previous comment. Verified: the body on GitHub matches that comment.
+
+- Before `pr-edit` changes a title or body, it sets `chrysalis/code-review` on the head commit to `pending`, with "Title or body changed after the last verdict. Rerun the code review." If that call fails, it changes nothing. Only a new `pr-verdict` pass sets the status back to success. This covers every path to an edit, including moving the issue from `code-review` back to `ready-for-pr`.
+- `gates.md` says the code review gate takes the pull request's title and body, and that `pr-edit` withdraws its pass. The tracker guide, `tpm.md`, and steps 8 and 9 of `factory-maintainer.md` say a rerun follows every edit.
+- ADR 0029 now says `pr-edit` withdraws any code review pass, in place of "until the code review passes". ADR 0029 is new on this branch and not on master, so the rule against editing accepted ADRs doesn't apply yet. Its fingerprint is updated in the same commit.
+- The test that claimed to cover "not after it passes" is renamed to what it checks. New tests cover an edit after a pass, at `code-review` and after a move back to `ready-for-pr`, and a failed status call that leaves the pull request unchanged.
+
+Verified: `bun test chrysalis/scripts` passes 96 tests, and the typecheck passes. The three changed tests fail on f81fdfb's code. Every link in the changed files resolves, and the prose scan of the diff found nothing. Ready for a rerun.
+
+Model: Kiro, Claude Opus 5.5.
