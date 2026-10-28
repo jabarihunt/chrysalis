@@ -9,7 +9,7 @@ red_sha: none
 branch: factory/49-agents-open-prs
 pr: https://github.com/jabarihunt/chrysalis/pull/18
 blocked_by: code-review
-blocks: {code-review: 2}
+blocks: {code-review: 3}
 prior_status: none
 ---
 
