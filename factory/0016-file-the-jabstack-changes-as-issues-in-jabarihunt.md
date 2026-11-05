@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: File the JabStack changes as issues in jabarihunt/jabstack
-status: approved
+status: cancelled
 parent: none
 spec: none
 spec_sha: none
