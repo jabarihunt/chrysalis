@@ -43,3 +43,19 @@ The human:
 > 6. The factory.  jabstack is a scaffold.  In a real project, the factory can alter jabstack files.  Right now we are working on the scaffold repo for both.
 
 Decided: 1, 5, 6, and the first half of 3 (JabStack keeps its agent files). Open: 2 and the second half of 3, which the factory-maintainer answers next. 4 is a review of JabStack commit b3ee7c7. The human also said to treat the JabStack directory as read-only.
+
+### decision from factory-maintainer at 2026-11-05T05:23:59Z
+
+After reviewing JabStack's Stripe MCP fix at b3ee7c7, the factory-maintainer asked, as sent:
+
+> 1. **Q-03:** do you approve postgres.js as answered above?
+> 2. **App setup list:** do you approve the remove, replace, and keep list in section 3?
+> 3. **Stripe findings:** do you want to fix them in JabStack yourself, or should I list them for factory#16 to file as JabStack issues?
+
+The human:
+
+> 1. postgres.js
+> 2. JabStack need to stand alone as it will be used woutside of this factory, so in those cases the items in the remove list will be needed.  Instead, can we setup rules in the factory that pull the jabstack repo and make those changes within our own apps / repo?
+> 3. I'll work on the jabstack changes
+
+Decided: Q-03 is answered with postgres.js. The human fixes the Stripe findings in JabStack. JabStack keeps every file on the remove list, and the factory makes those changes only to its own copy of JabStack. The factory-maintainer answers how those rules would work next.
