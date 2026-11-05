@@ -21,3 +21,11 @@ Owner: Agent, after the human approves
 When: After the stack session
 
 ## Comments
+
+### decision from factory-maintainer at 2026-11-05T23:33:56Z
+
+The human chose to make the JabStack changes themselves (see the decision comments on factory#15). The factory-maintainer proposed, as sent:
+
+> Since you're making the JabStack changes yourself, factory#16 (filing them as JabStack issues) no longer has work. I'd close it as `cancelled`.
+
+The human: "Cancel factory 16."
