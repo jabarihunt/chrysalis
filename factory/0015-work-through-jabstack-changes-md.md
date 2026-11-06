@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Work through jabstack-changes.md
-status: code-review
+status: ready-to-merge
 parent: none
 spec: none
 spec_sha: none
