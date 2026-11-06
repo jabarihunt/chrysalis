@@ -92,3 +92,13 @@ Model: Kiro, Claude Opus 5.5.
 Correction to the report above: the rule against editing accepted ADRs isn't ADR 0004's. It's in `chrysalis/templates/adr.md` and step 2 of `chrysalis/agents/factory-maintainer.md`, and `bun test chrysalis/scripts` enforces it. No existing ADR changed in 1372e18.
 
 Model: Kiro, Claude Opus 5.5.
+
+### decision from factory-maintainer at 2026-11-06T06:14:34Z
+
+The code review found that ADR 0031 records three choices no decision comment showed the human approving (https://github.com/jabarihunt/chrysalis/pull/19#issuecomment-6678362272). When it explained Q-03, the factory-maintainer recommended them, as sent:
+
+> **Recommendation:** postgres.js. Use Neon's pooled connection string for the app, the direct string for migrations, prepared statements on, and PGlite for slices and local work. JabStack already does all of this, so the factory only records it.
+
+The human's reply then was "postgres.js". The human now says: "I approve using Neon's pooled connection string in DATABASE_URL, its direct connection string in DATABASE_MIGRATION_URL, and keeping prepared statements enabled."
+
+So ADR 0031 records only what the human decided, and its text stays as committed in 1372e18.
