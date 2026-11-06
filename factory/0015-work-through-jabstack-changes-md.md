@@ -9,7 +9,7 @@ red_sha: none
 branch: factory/15-jabstack-session
 pr: https://github.com/jabarihunt/chrysalis/pull/19
 blocked_by: code-review
-blocks: {code-review: 1}
+blocks: {code-review: 2}
 prior_status: none
 ---
 
