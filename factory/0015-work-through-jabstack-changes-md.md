@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Work through jabstack-changes.md
-status: approved
+status: implementing
 parent: none
 spec: none
 spec_sha: none
