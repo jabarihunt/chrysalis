@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 4: Write the JabStack stack profile"
-status: approved
+status: implementing
 parent: none
 spec: none
 spec_sha: none
