@@ -72,3 +72,17 @@ The factory-maintainer proposed that app setup download JabStack into a temporar
 > I recommend pinned, because a JabStack change then reaches the factory only through a reviewed PR. Which do you want?
 
 The human: "Pinned". So the stack profile pins a JabStack commit, and moving the pin is a factory change.
+
+### report from factory-maintainer at 2026-11-06T05:34:25Z
+
+Committed 1372e18 on factory/15-jabstack-session.
+
+- ADR 0030: app setup builds each app from its stack's source repository at a commit the stack profile pins. It works in a temporary folder outside the repository, runs the source's own setup, makes the profile's changes, and copies the result into `apps/<app>/`. The source never changes. It answers Q-04: JabStack keeps its agent files, and the factory's copy leaves them out.
+- ADR 0031: the JabStack profile's default host is Neon. The app uses postgres.js over TCP, with the pooled string in `DATABASE_URL`, the direct string in `DATABASE_MIGRATION_URL`, and prepared statements on. Each slice gets its own PGlite folder, and Neon is used only for runs against real Postgres. It answers Q-03.
+- `chrysalis/workflow/pipeline.md`, app setup step 2, follows ADR 0030. `chrysalis/templates/app.yaml` gains `stack_commit`.
+- `chrysalis/docs/planning/jabstack-changes.md` records what JabStack did up to commit 518d0e1, what the factory decided, and what's still open: Neon's read-only MCP server for development, `exact = true` in the copy's `bunfig.toml`, and JabStack's missing Stripe webhook route. The Stripe date is now November 30, 2026.
+- Moved to later work: the stack profile itself, including Playwright details now named in `test.md` and two skills, and the app setup script that applies ADR 0030.
+
+Verified: `bun test chrysalis/scripts` passes 96 tests, including the fingerprints of ADRs 0030 and 0031. Every link and anchor in the changed files resolves, and `app.yaml` parses. The prose scan found nothing, and the ADRs and planning notes cite no tracker references. ADR 0004's rule against editing accepted ADRs isn't touched: no existing ADR changed.
+
+Model: Kiro, Claude Opus 5.5.
