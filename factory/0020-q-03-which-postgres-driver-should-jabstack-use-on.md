@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-03: Which Postgres driver should JabStack use on Fly.io?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
