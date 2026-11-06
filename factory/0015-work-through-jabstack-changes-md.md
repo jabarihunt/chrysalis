@@ -113,3 +113,13 @@ Fixed both findings in the code review verdict (https://github.com/jabarihunt/ch
 Verified: the body on GitHub has the new line, and the commit's newest `chrysalis/code-review` status is `pending`. No other line in the PR body or the changed files uses "easy", "simply", "just", or "quickly". Ready for a rerun.
 
 Model: Kiro, Claude Opus 5.5.
+
+### report from factory-maintainer at 2026-11-06T06:25:28Z
+
+Fixed the finding in the second code review verdict (https://github.com/jabarihunt/chrysalis/pull/19#issuecomment-6678576442). No files changed, so the head stays 1372e18.
+
+`tracker pr-edit` replaced the PR body. The Risks section now says that after merge ADRs 0030 and 0031 are accepted and never edited or deleted, so reversing either takes a new ADR that supersedes it, as factory-maintainer step 2 says. It names what that change would also update: app setup step 2 in `pipeline.md`, the `stack_commit` field in `app.yaml`, and, once they exist, the stack profile and the app setup script. The edit set `chrysalis/code-review` on 1372e18 to `pending` again.
+
+Verified: the Risks section on GitHub has the new text, and the newest `chrysalis/code-review` status on 1372e18 is `pending`. Ready for a rerun. This was block 2 of 3.
+
+Model: Kiro, Claude Opus 5.5.
