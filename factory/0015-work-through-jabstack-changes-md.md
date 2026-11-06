@@ -102,3 +102,14 @@ The code review found that ADR 0031 records three choices no decision comment sh
 The human's reply then was "postgres.js". The human now says: "I approve using Neon's pooled connection string in DATABASE_URL, its direct connection string in DATABASE_MIGRATION_URL, and keeping prepared statements enabled."
 
 So ADR 0031 records only what the human decided, and its text stays as committed in 1372e18.
+
+### report from factory-maintainer at 2026-11-06T06:15:12Z
+
+Fixed both findings in the code review verdict (https://github.com/jabarihunt/chrysalis/pull/19#issuecomment-6678362272). No files changed, so the head stays 1372e18.
+
+- Spec axis: the human approved the pooled string in `DATABASE_URL`, the direct string in `DATABASE_MIGRATION_URL`, and prepared statements on. The decision comment above records it, so ADR 0031 stays as committed.
+- Standards axis: `tracker pr-edit` replaced the PR body. The Risks line now says reverting the commit undoes the change, with no "easy". The edit set `chrysalis/code-review` on 1372e18 to `pending`.
+
+Verified: the body on GitHub has the new line, and the commit's newest `chrysalis/code-review` status is `pending`. No other line in the PR body or the changed files uses "easy", "simply", "just", or "quickly". Ready for a rerun.
+
+Model: Kiro, Claude Opus 5.5.
