@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-04: Should the JabStack repo keep its own agent files for use outside the factory?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
