@@ -86,3 +86,9 @@ Committed 1372e18 on factory/15-jabstack-session.
 Verified: `bun test chrysalis/scripts` passes 96 tests, including the fingerprints of ADRs 0030 and 0031. Every link and anchor in the changed files resolves, and `app.yaml` parses. The prose scan found nothing, and the ADRs and planning notes cite no tracker references. ADR 0004's rule against editing accepted ADRs isn't touched: no existing ADR changed.
 
 Model: Kiro, Claude Opus 5.5.
+
+### report from factory-maintainer at 2026-11-06T05:34:37Z
+
+Correction to the report above: the rule against editing accepted ADRs isn't ADR 0004's. It's in `chrysalis/templates/adr.md` and step 2 of `chrysalis/agents/factory-maintainer.md`, and `bun test chrysalis/scripts` enforces it. No existing ADR changed in 1372e18.
+
+Model: Kiro, Claude Opus 5.5.
