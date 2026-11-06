@@ -59,3 +59,16 @@ The human:
 > 3. I'll work on the jabstack changes
 
 Decided: Q-03 is answered with postgres.js. The human fixes the Stripe findings in JabStack. JabStack keeps every file on the remove list, and the factory makes those changes only to its own copy of JabStack. The factory-maintainer answers how those rules would work next.
+
+### decision from factory-maintainer at 2026-11-06T05:29:53Z
+
+The factory-maintainer proposed that app setup download JabStack into a temporary folder, apply the stack profile's changes there, and copy the result into `apps/<app>/`, so JabStack itself stays unchanged. Asked whether that means when a new project starts, it explained, as sent:
+
+> - **Pinned:** the stack profile names one JabStack commit, and every new project starts from that commit. To pick up your later JabStack changes, the factory-maintainer moves the pin in a factory PR. That PR is reviewed like any other factory change, and it shows the JabStack diff, including what changed in `AGENTS.md` that the stack profile needs to pick up.
+> - **Latest:** each new project starts from whatever is on JabStack's `master` that day. Your JabStack changes reach new projects right away. But nothing in the factory checks them first, so a JabStack change can break setup or drift from the stack profile without anyone noticing.
+>
+> Either way, existing projects never change on their own.
+>
+> I recommend pinned, because a JabStack change then reaches the factory only through a reviewed PR. Which do you want?
+
+The human: "Pinned". So the stack profile pins a JabStack commit, and moving the pin is a factory change.
