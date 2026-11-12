@@ -1,14 +1,14 @@
 ---
 kind: factory
 title: "Phase 4: Write the JabStack stack profile"
-status: blocked
+status: code-review
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/8-jabstack-stack-profile
 pr: https://github.com/jabarihunt/chrysalis/pull/20
-blocked_by: code-review
+blocked_by: none
 blocks: {code-review: 1}
 prior_status: none
 ---
