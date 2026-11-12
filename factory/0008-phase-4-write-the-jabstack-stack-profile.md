@@ -38,3 +38,7 @@ I did not run `check.ts`, generated-tool checks, or evals because those scripts 
 
 Tool: Kiro
 Model: GPT 5.6 Sol
+
+### report from factory-maintainer at 2026-11-12T03:26:28Z
+
+https://github.com/jabarihunt/chrysalis/pull/20#issuecomment-6813446269
