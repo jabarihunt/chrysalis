@@ -56,3 +56,17 @@ The human asked whether model IDs can be confirmed automatically. The factory-ma
 On write-scope patterns, it recommended that Claude Code's write hook read the app from the checked-out branch and that app's stack from its app.yaml, so it enforces the exact scope, while Kiro and Kilo keep patterns where <app> becomes * and stack:<layer> becomes the union across stack profiles, with check.ts as the exact check in every tool. Kiro can't do better, because a subagent's own hooks don't fire and hook input carries no agent name (https://github.com/kirodotdev/Kiro/issues/12163).
 
 The human: "I agree with both, please proceed."
+
+### report from factory-maintainer at 2026-11-12T04:41:42Z
+
+Committed bb8d332 on factory/9-tool-generator. Not pushed.
+
+bun chrysalis/scripts/generate.ts writes each tool's agent files from the agent files, models.yaml, and the stack profiles, and --check reports missing, changed, and stray files. A tool gets agent files only when all four of its classes have a confirmed model or fallback, so the template gets only .kiro/hooks/chrysalis-deny-commands.json and .claude/settings.json. A test fails when the template's models.yaml confirms a model. The command hook parses each shell command and blocks the always-denied list. Claude Code's write hook holds each subagent to its exact scope, with the app read from the branch. ADRs 0032 and 0033 record the design, and answer Q-13, Q-16, and Q-18.
+
+One change from the approved Q-19 behavior: without agent_type, the Claude Code write hook checks only backlog/, instead of blocking edits under apps/. Cursor's docs say it runs the hooks in .claude/settings.json by default and may send no agent name, so blocking apps/ there would stop Cursor's implementers. This needs the human's confirmation.
+
+Verified: 172 tests pass, the typecheck passes, generate.ts --check passes, links, anchors, and YAML pass across the repository, the prose scan finds nothing, and git diff --check is clean. Kiro fired the command hook live in this session and sent the command as tool_input.command, which the hook now reads, along with tool_input.cwd.
+
+Not verified: no denied command was run to watch Kiro block it, no generated agent file has run in any tool because the template can't hold one, and Cursor, Kilo, and Claude Code weren't tested. Q-19 stays open.
+
+Model: Kiro, Claude Opus 5.5.
