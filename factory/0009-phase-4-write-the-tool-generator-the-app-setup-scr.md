@@ -39,3 +39,12 @@ The human asked: "My words weren't robust, the rules are correct. The problem is
 The factory-maintainer proposed splitting this issue into three pull requests, in this order: the generator stays on factory#9, check.ts gets a new issue because its check 10 runs the generator, and app setup gets a new issue with factory#10 folded in, because factory#10 changes the same script and adds one check.ts check. The human: "The split looks good"
 
 factory#50 tracks check.ts, and factory#51 tracks app setup.
+
+### decision from factory-maintainer at 2026-11-12T03:48:02Z
+
+The factory-maintainer proposed closing the phase 4 questions with their current defaults, recorded in one ADR:
+- Q-16, Kiro writes: each agent gets an fs_write deny rule that matches ** and excludes its write scope, plus an allow rule for the scope.
+- Q-18, Cursor gate agents: no readonly flag, and check.ts fails any commit by an agent whose write scope is empty.
+- Q-19, Claude Code: the PreToolUse hook enforces the scope of the agent that agent_type names. Without agent_type, the session is the TPM or the factory-maintainer, so the hook blocks edits under apps/. An unknown name gets no writes. Q-19 stays open until someone tests it in Claude Code.
+- Q-13: Kilo subagents get hidden: true. The other tools have no documented way to hide them.
+The human: "The recommendations looks good"
