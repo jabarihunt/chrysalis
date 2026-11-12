@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 4: Write the tool generator, the app setup script, and check.ts"
-status: ready-for-pr
+status: code-review
 parent: none
 spec: none
 spec_sha: none
