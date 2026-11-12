@@ -48,3 +48,11 @@ The factory-maintainer proposed closing the phase 4 questions with their current
 - Q-19, Claude Code: the PreToolUse hook enforces the scope of the agent that agent_type names. Without agent_type, the session is the TPM or the factory-maintainer, so the hook blocks edits under apps/. An unknown name gets no writes. Q-19 stays open until someone tests it in Claude Code.
 - Q-13: Kilo subagents get hidden: true. The other tools have no documented way to hide them.
 The human: "The recommendations looks good"
+
+### decision from factory-maintainer at 2026-11-12T04:27:11Z
+
+The human asked whether model IDs can be confirmed automatically. The factory-maintainer answered that Kiro (kiro-cli chat --list-models --format json), Cursor (cursor-agent models), and Kilo (kilo models) list the IDs an account may use, and that Claude Code can be checked with a one-line claude -p --model prompt. It proposed a script, in factory#44's pull request, that confirms each listed ID with the date and prints the family's other IDs for a missing one, while the template still never commits a confirmed ID and the eval runner confirms in its scratch folder.
+
+On write-scope patterns, it recommended that Claude Code's write hook read the app from the checked-out branch and that app's stack from its app.yaml, so it enforces the exact scope, while Kiro and Kilo keep patterns where <app> becomes * and stack:<layer> becomes the union across stack profiles, with check.ts as the exact check in every tool. Kiro can't do better, because a subagent's own hooks don't fire and hook input carries no agent name (https://github.com/kirodotdev/Kiro/issues/12163).
+
+The human: "I agree with both, please proceed."
