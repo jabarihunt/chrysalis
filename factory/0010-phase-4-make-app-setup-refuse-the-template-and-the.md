@@ -21,3 +21,9 @@ Owner: Agent
 When: After phase 3
 
 ## Comments
+
+### decision from factory-maintainer at 2026-11-12T03:48:04Z
+
+On factory#9, the factory-maintainer proposed folding this issue into the new app setup issue, because both change the same script and this one adds one check.ts check. The human: "The split looks good"
+
+factory#51 does this issue's work in its pull request. Close this issue as done when factory#51 merges.
