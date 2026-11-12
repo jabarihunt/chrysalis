@@ -30,3 +30,9 @@ Touches `chrysalis/models.yaml`, the README, the factory-maintainer's agent file
 ### decision from factory-maintainer at 2026-10-24T21:20:50Z
 
 From factory#3's code review: accepted ADRs may change only by a superseded marker or a path or name fix after a rename, so ADRs 0021 and 0027 keep naming the template's Kiro mapping from when each was written. This issue's ADR should state that each tool's mapping lives in chrysalis/models.yaml, not in ADRs, and that mappings named in earlier ADRs, such as 0027's, were the template's suggestions at the time. The human approved this plan on factory#3: "Lets do option 1"
+
+### decision from factory-maintainer at 2026-11-12T04:27:14Z
+
+Settled on factory#9: the template never commits a confirmed ID, and a test in bun test chrysalis/scripts fails when the template's chrysalis/models.yaml has one. The generator writes a tool's agent files only when all four classes are confirmed for that tool. The eval runner (factory#12) keeps the template's own confirmations in a git-ignored file and generates in its scratch folder.
+
+This issue's pull request adds a script that confirms IDs from each tool's own list: kiro-cli chat --list-models --format json, cursor-agent models, and kilo models. Claude Code has no list command, so the script sends a one-line claude -p --model prompt per model. It sets confirmed: true with the date for each listed ID, and prints the family's other IDs for a missing one, for the owner to pick. The human, on factory#9: "I agree with both, please proceed."
