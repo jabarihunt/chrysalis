@@ -33,3 +33,9 @@ The factory-maintainer flagged this risk, as sent: "The generator's Cursor, Kilo
 ### decision from factory-maintainer at 2026-10-25T02:32:11Z
 
 The human asked: "My words weren't robust, the rules are correct. The problem is we keep breaking them. How can we stop that from happening again? Is the factory#9 check enough?" The factory-maintainer's proposal, as sent: "1. Now, as one small issue: A test in bun test chrysalis/scripts, which my verify step and every code review already run. It would record a fingerprint of each accepted ADR's text, leaving out the status line. It fails when that text changes, with an error that names the rule and what to do instead. New ADRs get a fingerprint when they're added. A rename fix means updating the fingerprint deliberately, which shows up in the diff for the reviewer. Fix step 3 so it leaves accepted ADRs out, and says what to do when one goes stale: leave it, and write a new ADR if the change alters its decision. 2. Later, with factory#9 and factory#11: move the check into check.ts, comparing against master so no fingerprints are needed. factory#11 then makes it a required status check." Asked whether to file this as an issue and do it right after factory#45, the human: "Yes please". factory#46 tracks the first part.
+
+### decision from factory-maintainer at 2026-11-12T03:48:02Z
+
+The factory-maintainer proposed splitting this issue into three pull requests, in this order: the generator stays on factory#9, check.ts gets a new issue because its check 10 runs the generator, and app setup gets a new issue with factory#10 folded in, because factory#10 changes the same script and adds one check.ts check. The human: "The split looks good"
+
+factory#50 tracks check.ts, and factory#51 tracks app setup.
