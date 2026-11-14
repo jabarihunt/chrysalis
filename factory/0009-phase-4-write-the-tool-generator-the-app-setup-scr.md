@@ -70,3 +70,9 @@ Verified: 172 tests pass, the typecheck passes, generate.ts --check passes, link
 Not verified: no denied command was run to watch Kiro block it, no generated agent file has run in any tool because the template can't hold one, and Cursor, Kilo, and Claude Code weren't tested. Q-19 stays open.
 
 Model: Kiro, Claude Opus 5.5.
+
+### decision from factory-maintainer at 2026-11-14T02:36:09Z
+
+The factory-maintainer reported one change from the approved Q-19 behavior, as sent: "If the Claude Code write hook blocked edits under apps/ whenever no agent name arrives, it would stop Cursor's implementers from writing app code. So without an agent name, the hook now only blocks edits under backlog/. Named subagents are still held to their exact scope, and check.ts will still catch commits by the TPM or factory-maintainer outside their scopes." Cursor's docs say it runs the hooks in .claude/settings.json by default. This applies to bb8d332 and factory ADR 0032.
+
+The human: "I confirm the Q-19 change"
