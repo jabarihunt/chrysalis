@@ -54,6 +54,7 @@ export const DENIED_PATTERNS = [
   "gh pr merge *",
   "gh pr review",
   "gh pr review *",
+  "git push",
   "git push * master",
   "git push * master *",
   "git push * *:master",
@@ -82,6 +83,21 @@ export const DENIED_PATTERNS = [
 // ---- Parsing shell commands ----
 
 export class ShellParseError extends Error {}
+
+/**
+ * parseShell marks the parts of a word whose value the shell decides at run time, so the checks can
+ * fail closed on them. DYNAMIC replaces a command substitution and comes before each $ that starts a
+ * parameter expansion. PATTERN comes before each unquoted *, ?, [, and {, which glob or brace
+ * expansion may change. Quoted and escaped characters get no mark, because the shell keeps them.
+ */
+export const DYNAMIC = "\u0000";
+export const PATTERN = "\u0001";
+const PARAMETER_START = /[A-Za-z_{0-9@*#?$!-]/;
+
+/** A word without parseShell's marks, as text to compare with literal names. */
+export function plain(word: string): string {
+  return word.replaceAll(DYNAMIC, "").replaceAll(PATTERN, "");
+}
 
 /** Finds the end of a $( ... ) group that starts at text[start], and returns its inside. */
 function readGroup(text: string, start: number): { inner: string; end: number } {
@@ -137,11 +153,16 @@ function readDouble(text: string, start: number, onCommand: (inner: string) => v
     } else if (c === "$" && text[i + 1] === "(") {
       const group = readGroup(text, i + 2);
       if (!group.inner.startsWith("(")) onCommand(group.inner);
+      value += DYNAMIC;
       i = group.end;
     } else if (c === "`") {
       const tick = readBacktick(text, i + 1);
       onCommand(tick.inner);
+      value += DYNAMIC;
       i = tick.end;
+    } else if (c === "$" && PARAMETER_START.test(text[i + 1] ?? "")) {
+      value += DYNAMIC + c;
+      i++;
     } else {
       value += c;
       i++;
@@ -255,13 +276,19 @@ export function parseShell(text: string): string[][] {
     } else if (c === "$" && text[i + 1] === "(") {
       const group = readGroup(text, i + 2);
       if (!group.inner.startsWith("(")) nested(group.inner);
-      word = (word ?? "") + "$()";
+      word = (word ?? "") + DYNAMIC;
       i = group.end;
     } else if (c === "`") {
       const tick = readBacktick(text, i + 1);
       nested(tick.inner);
-      word = (word ?? "") + "$()";
+      word = (word ?? "") + DYNAMIC;
       i = tick.end;
+    } else if (c === "$" && PARAMETER_START.test(text[i + 1] ?? "")) {
+      word = (word ?? "") + DYNAMIC + c;
+      i++;
+    } else if ("*?[{".includes(c)) {
+      word = (word ?? "") + PATTERN + c;
+      i++;
     } else {
       word = (word ?? "") + c;
       i++;
@@ -276,8 +303,15 @@ export function parseShell(text: string): string[][] {
 
 const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const SHELLS = new Set(["sh", "bash", "zsh", "dash", "ksh", "fish"]);
+/**
+ * Shell reserved words that can start a command before the command they run, as in
+ * `{ git rebase; }` or `if true; then git reset --hard; fi`. The shell runs the word after them.
+ */
+const RESERVED = new Set(["{", "}", "!", "if", "then", "else", "elif", "fi", "while", "until", "do", "done", "case", "esac", "for", "select", "in", "[[", "]]", "coproc"]);
 /** Commands that run the command after their own options. */
-const WRAPPERS = new Set(["sudo", "doas", "command", "builtin", "exec", "nohup", "time", "nice", "ionice", "noglob", "stdbuf", "caffeinate", "env", "timeout", "xargs"]);
+const WRAPPERS = new Set(["sudo", "doas", "command", "builtin", "exec", "nohup", "time", "nice", "ionice", "noglob", "stdbuf", "caffeinate", "env", "timeout", "xargs", "watch"]);
+/** find options that run the command after them, up to a ; or + argument. */
+const FIND_EXEC = new Set(["-exec", "-execdir", "-ok", "-okdir"]);
 /** Options of the wrappers above that take a separate value. */
 const WRAPPER_VALUES: Record<string, Set<string>> = {
   sudo: new Set(["-u", "-g", "-C", "-D", "-h", "-p", "-r", "-t", "-U"]),
@@ -286,6 +320,7 @@ const WRAPPER_VALUES: Record<string, Set<string>> = {
   ionice: new Set(["-c", "-n", "-p", "-t"]),
   stdbuf: new Set(["-i", "-o", "-e"]),
   timeout: new Set(["-k", "-s", "--kill-after", "--signal"]),
+  watch: new Set(["-n", "--interval", "-q", "--equexit"]),
   xargs: new Set(["-a", "-d", "-E", "-I", "-L", "-n", "-P", "-s", "--arg-file", "--delimiter", "--max-args", "--max-procs", "--max-chars", "--replace"]),
 };
 
@@ -293,36 +328,91 @@ const WRAPPER_VALUES: Record<string, Set<string>> = {
  * Returns the commands an argument list runs: itself without its variable assignments and
  * wrappers, and the commands inside sh -c or eval strings.
  */
+/** True when the shell decides part of a word at run time, so the hook can't know its value. */
+export function unknown(word: string): boolean {
+  return word.includes(DYNAMIC) || word.includes(PATTERN);
+}
+
+/** A command whose name the hook can't know. deniedCommand blocks it. */
+const UNKNOWN_COMMAND = [DYNAMIC];
+
+/** Parses a string the shell runs as a command line, such as sh -c's. An unknown string is an unknown command. */
+function commandLine(text: string): string[][] {
+  if (text.includes(DYNAMIC)) return [UNKNOWN_COMMAND];
+  return parseShell(plain(text)).flatMap(effectiveCommands);
+}
+
+/**
+ * Returns the commands an argument list runs: itself without its variable assignments, reserved
+ * words, and wrappers, and the commands inside sh -c, eval, env -S, alias, and find -exec. Words keep
+ * parseShell's marks. A command name the hook can't know comes back with its marks, for
+ * deniedCommand to block.
+ */
 export function effectiveCommands(argv: string[]): string[][] {
   let args = [...argv];
+  // xargs adds arguments that the hook can't see, from its standard input.
+  let appended = false;
+  const done = (command: string[]): string[][] => [appended ? [...command, DYNAMIC] : command];
   for (;;) {
-    while (args.length && ASSIGNMENT.test(args[0]!)) args.shift();
-    if (!args.length) return [];
-    const name = posix.basename(args[0]!);
-    if (SHELLS.has(name)) {
-      const flag = args.findIndex((a, i) => i > 0 && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(a));
-      if (flag > 0 && args[flag + 1] !== undefined) return parseShell(args[flag + 1]!).flatMap(effectiveCommands);
-      return [[name, ...args.slice(1)]];
+    for (;;) {
+      if (args.length && (ASSIGNMENT.test(plain(args[0]!)) || RESERVED.has(plain(args[0]!)))) args.shift();
+      // function f { ...; } runs nothing until f is called, but its body is checked as if it ran now.
+      else if (plain(args[0] ?? "") === "function") args = args.slice(2);
+      else break;
     }
-    if (name === "eval") return parseShell(args.slice(1).join(" ")).flatMap(effectiveCommands);
-    if (!WRAPPERS.has(name)) return [[name, ...args.slice(1)]];
+    if (!args.length) return [];
+    const head = args[0]!;
+    // [ is the test command, not a glob.
+    if (unknown(head) && plain(head) !== "[") return done(args);
+    const name = posix.basename(plain(head));
+    const rest = args.slice(1);
+    if (SHELLS.has(name)) {
+      const flag = rest.findIndex((a) => /^-[a-zA-Z]*c[a-zA-Z]*$/.test(plain(a)));
+      if (flag >= 0 && rest[flag + 1] !== undefined) return commandLine(rest[flag + 1]!);
+      return done([name, ...rest]);
+    }
+    if (name === "eval") return commandLine(rest.join(" "));
+    // An alias runs its value wherever its name is used later, so its value counts as a command now.
+    if (name === "alias") return rest.flatMap((a) => (a.includes("=") ? commandLine(a.slice(a.indexOf("=") + 1)) : []));
+    if (name === "find") {
+      const out: string[][] = [[name, ...rest]];
+      for (let i = 0; i < rest.length; i++) {
+        if (!FIND_EXEC.has(plain(rest[i]!))) continue;
+        let end = i + 1;
+        while (end < rest.length && plain(rest[end]!) !== ";" && plain(rest[end]!) !== "+") end++;
+        out.push(...effectiveCommands(rest.slice(i + 1, end)));
+        i = end;
+      }
+      return out;
+    }
+    if (!WRAPPERS.has(name)) return done([name, ...rest]);
     const values = WRAPPER_VALUES[name] ?? new Set<string>();
-    let i = 1;
-    while (i < args.length) {
-      const a = args[i]!;
+    let i = 0;
+    while (i < rest.length) {
+      const a = plain(rest[i]!);
+      // env -S splits its value into words and runs them, so the value is a command line.
+      if (name === "env" && (a === "-S" || a === "--split-string")) return commandLine(rest.slice(i + 1).join(" "));
+      if (name === "env" && (/^-S./.test(a) || a.startsWith("--split-string="))) {
+        const raw = rest[i]!;
+        const value = raw.slice(raw.indexOf(a.startsWith("-S") ? "S" : "=") + 1);
+        return commandLine([value, ...rest.slice(i + 1)].join(" "));
+      }
       if (name === "env" && ASSIGNMENT.test(a)) i++;
       else if (a.startsWith("-") && a !== "-") i += values.has(a) ? 2 : 1;
       else break;
     }
     // timeout's first argument is the duration.
-    if (name === "timeout" && i < args.length) i++;
-    args = args.slice(i);
+    if (name === "timeout" && i < rest.length) i++;
+    if (name === "xargs") appended = true;
+    args = rest.slice(i);
   }
 }
 
 // ---- The denied commands ----
 
 const POLICY = "Every agent is denied this command, whatever its shell groups. See chrysalis/templates/agent.md.";
+const UNKNOWN = `The command runs a name, or passes git or gh an argument, that comes from a variable, a substitution, or xargs, so the hook can't tell whether it's denied. Write the command and its arguments out literally. ${POLICY}`;
+const GLOB = `The command passes git or gh an unquoted *, ?, [, or { where a pattern could expand to a denied subcommand or branch. Quote it, or write the name out. ${POLICY}`;
 
 const GH_VALUE_OPTIONS = new Set(["-R", "--repo", "--hostname"]);
 
@@ -343,7 +433,15 @@ function positionals(args: string[], valueOptions: Set<string>): string[] {
   return out;
 }
 
-function ghProblem(args: string[]): string | null {
+function ghProblem(raw: string[]): string | null {
+  // gh's subcommand comes from its first two positional words. Any word up to them that the hook
+  // can't read could be one of them, or an option that shifts them.
+  const lead = positionals(raw, GH_VALUE_OPTIONS).slice(0, 2);
+  const cut = lead.length ? raw.indexOf(lead[lead.length - 1]!) + 1 : raw.length;
+  const before = raw.slice(0, cut);
+  if (before.some((w) => w.includes(DYNAMIC))) return UNKNOWN;
+  if (before.some((w) => w.includes(PATTERN))) return GLOB;
+  const args = raw.map(plain);
   const words = positionals(args, GH_VALUE_OPTIONS);
   if (words[0] === "api") {
     return `gh api is denied, reads included. Reach GitHub through bun chrysalis/scripts/tracker.ts, which calls gh inside its own process. ${POLICY}`;
@@ -388,8 +486,11 @@ function pushProblem(args: string[], branch: () => string | null): string | null
     const name = ref === "HEAD" || ref === "@" ? branch() : ref.replace(/^refs\/heads\//, "");
     return name === "master";
   };
-  // With no refspec, git pushes the current branch.
-  if (!refspecs.length) return isMaster("HEAD") ? master : null;
+  // Without a refspec, git config decides what to push and where, through remote.<name>.push and
+  // push.default, which can send it to master. So the branch must be named.
+  if (!refspecs.length) {
+    return `git push without a remote and branch is denied, because git config can send it to master. Name both, as in git push origin <branch>. ${POLICY}`;
+  }
   for (const spec of refspecs) {
     if (spec.startsWith("+")) return force;
     const colon = spec.indexOf(":");
@@ -399,18 +500,34 @@ function pushProblem(args: string[], branch: () => string | null): string | null
   return null;
 }
 
-function gitProblem(args: string[], cwd: string, branchOf: (dir: string) => string | null): string | null {
+/** Config keys that change what a later git command runs or where git push sends a branch. */
+const RISKY_CONFIG = /^(alias\.|remote\.[^=]*\.(push|pushurl|mirror)$|push\.)/i;
+const CONFIG = `Setting git aliases, remote push refspecs, or push settings is denied, because they can turn an allowed command into a denied one, or send a push to master. ${POLICY}`;
+
+/** The command's own words, without the marks, after the hook has checked that it can read them. */
+function gitProblem(raw: string[], cwd: string, branchOf: (dir: string) => string | null): string | null {
   let dir = cwd;
   let i = 0;
-  while (i < args.length && args[i]!.startsWith("-")) {
-    const a = args[i]!;
+  while (i < raw.length && plain(raw[i]!).startsWith("-")) {
+    const a = plain(raw[i]!);
     if (GIT_VALUE_OPTIONS.has(a)) {
-      if (a === "-C" && args[i + 1] !== undefined) dir = posix.resolve(dir, args[i + 1]!);
+      const value = raw[i + 1] ?? "";
+      if (unknown(value)) return UNKNOWN;
+      if ((a === "-c" || a === "--config-env") && RISKY_CONFIG.test(plain(value).split("=")[0]!)) return CONFIG;
+      if (a === "-C") dir = posix.resolve(dir, plain(value));
       i += 2;
-    } else i++;
+    } else if (unknown(raw[i]!)) return UNKNOWN;
+    else i++;
   }
-  const sub = args[i];
-  const rest = args.slice(i + 1);
+  if (i < raw.length && unknown(raw[i]!)) return raw[i]!.includes(DYNAMIC) ? UNKNOWN : GLOB;
+  const sub = raw[i] === undefined ? undefined : plain(raw[i]!);
+  // These subcommands take arguments that decide whether they're denied, so every one must be readable.
+  if (["push", "reset", "branch", "config"].includes(sub ?? "")) {
+    const hidden = raw.slice(i + 1).find(unknown);
+    if (hidden) return hidden.includes(DYNAMIC) ? UNKNOWN : GLOB;
+  }
+  const rest = raw.slice(i + 1).map(plain);
+  if (sub === "config" && rest.some((a) => RISKY_CONFIG.test(a)) && !rest.some((a) => ["--get", "--get-all", "--get-regexp", "--list", "-l", "get", "list"].includes(a))) return CONFIG;
   if (sub === "rebase") return `git rebase is denied. Agents never rewrite history. If a branch needs changes from master, the TPM asks the human. ${POLICY}`;
   if (sub === "reset" && rest.includes("--hard")) return `git reset --hard is denied, because it throws away work. ${POLICY}`;
   if (sub === "branch") {
@@ -425,7 +542,11 @@ function gitProblem(args: string[], cwd: string, branchOf: (dir: string) => stri
 
 /**
  * Why the rules deny a command, or null when they don't. The text can be a compound command.
- * branchOf returns the branch checked out in a folder, for a git push that names no branch.
+ * branchOf returns the branch checked out in a folder, for git push origin HEAD.
+ *
+ * The parser covers what agents write, not every shell feature, so the checks fail closed: a command
+ * name, or a git or gh argument that decides the verdict, that comes from a variable, a substitution,
+ * xargs, or an unquoted glob is denied, because its value is unknown until the shell runs it.
  */
 export function deniedCommand(text: string, ctx: { cwd: string; branchOf: (dir: string) => string | null }): string | null {
   let commands: string[][];
@@ -438,7 +559,9 @@ export function deniedCommand(text: string, ctx: { cwd: string; branchOf: (dir: 
   let cwd = ctx.cwd;
   for (const argv of commands) {
     for (const [name, ...args] of effectiveCommands(argv)) {
-      if (name === "cd" && args.length === 1) cwd = posix.resolve(cwd, args[0]!);
+      // A name the hook can't read could be git or gh.
+      if (unknown(name!)) return UNKNOWN;
+      if (name === "cd" && args.length === 1) cwd = posix.resolve(cwd, plain(args[0]!));
       const problem = name === "gh" ? ghProblem(args) : name === "git" ? gitProblem(args, cwd, ctx.branchOf) : null;
       if (problem) return problem;
     }

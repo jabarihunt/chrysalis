@@ -2,13 +2,13 @@
 // and how --check finds stale files. The fixtures copy the real agent files, skills, stack profiles,
 // and models.yaml into a temp folder, and confirm models there. See factory ADRs 0021, 0032, and 0033.
 import { afterEach, describe, expect, test } from "bun:test";
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, posix, resolve } from "node:path";
-import { checkPlan, writePlan } from "../generate";
+import { UnsafePathError, checkPlan, writePlan } from "../generate";
 import { DENIED_PATTERNS } from "../lib/commands";
 import { FactoryError, MODEL_CLASSES, loadFactory, splitFrontmatter } from "../lib/factory";
 import type { ToolName } from "../lib/factory";
-import { AGENT_DIRS, CLAUDE_SETTINGS, KIRO_HOOK, planFiles, rewriteLinks } from "../lib/generate";
+import { AGENT_DIRS, CLAUDE_SETTINGS, KIRO_HOOK, MANIFEST, mergeClaudeSettings, planFiles, rewriteLinks } from "../lib/generate";
 import { cleanup, tempDir } from "./helpers";
 
 const REPO = resolve(import.meta.dir, "..", "..", "..");
@@ -52,8 +52,9 @@ describe("generator", () => {
   });
 
   test("a tool with no confirmed model gets no agent files, but the deny rules are always written", () => {
-    const files = [...plan(fixture()).files.keys()];
-    expect(files.sort()).toEqual([CLAUDE_SETTINGS, KIRO_HOOK].sort());
+    const { files, claude } = plan(fixture());
+    expect([...files.keys()]).toEqual([KIRO_HOOK]);
+    expect(claude.deny.length).toBe(DENIED_PATTERNS.length);
   });
 
   test("a tool with every class confirmed gets one file per agent, with its class's model", () => {
@@ -162,7 +163,7 @@ describe("generator", () => {
   });
 
   test("Claude Code settings deny the commands and run both hooks", () => {
-    const settings = JSON.parse(plan(fixture()).files.get(CLAUDE_SETTINGS)!);
+    const settings = JSON.parse(mergeClaudeSettings(null, plan(fixture()).claude, []));
     expect(settings.permissions.deny).toEqual(DENIED_PATTERNS.map((p) => `Bash(${p})`));
     const hooks = settings.hooks.PreToolUse.map((h: any) => [h.matcher, h.hooks[0].command]);
     expect(hooks).toEqual([
@@ -186,7 +187,7 @@ describe("generator", () => {
     }
   });
 
-  test("--check finds missing, changed, and stray files, and writing fixes them", () => {
+  test("--check finds missing, changed, and stale files, and writing fixes them", () => {
     const root = fixture(confirm("kiro"));
     const first = plan(root);
     expect(checkPlan(root, first)).toContain(`${KIRO_HOOK} is missing.`);
@@ -194,11 +195,8 @@ describe("generator", () => {
     expect(checkPlan(root, first)).toEqual([]);
 
     writeFileSync(join(root, AGENT_DIRS.kiro, "tpm.json"), "{}\n");
-    mkdirSync(join(root, AGENT_DIRS.cursor), { recursive: true });
-    writeFileSync(join(root, AGENT_DIRS.cursor, "old.md"), "stale\n");
-    expect(checkPlan(root, first).sort()).toEqual([`${AGENT_DIRS.cursor}/old.md isn't generated from any agent file and tool with confirmed models.`, `${AGENT_DIRS.kiro}/tpm.json differs from what the generator writes.`]);
-    expect(writePlan(root, first).deleted).toEqual([`${AGENT_DIRS.cursor}/old.md`]);
-    expect(existsSync(join(root, ".cursor"))).toBe(false);
+    expect(checkPlan(root, first)).toEqual([`${AGENT_DIRS.kiro}/tpm.json differs from what the generator writes.`]);
+    writePlan(root, first);
     expect(checkPlan(root, first)).toEqual([]);
 
     // Taking back a tool's confirmations removes its agent files.
@@ -206,10 +204,95 @@ describe("generator", () => {
     for (const cls of MODEL_CLASSES) models.tools.kiro[cls].confirmed = false;
     writeFileSync(join(root, "chrysalis", "models.yaml"), JSON.stringify(models));
     const second = plan(root);
-    expect(checkPlan(root, second).length).toBe(loadFactory(root).agents.length);
+    // One stale file per agent, and the manifest, which no longer lists them.
+    expect(checkPlan(root, second).length).toBe(loadFactory(root).agents.length + 1);
     writePlan(root, second);
     expect(existsSync(join(root, AGENT_DIRS.kiro))).toBe(false);
     expect(existsSync(join(root, KIRO_HOOK))).toBe(true);
+  });
+
+  test("leaves agent files it didn't write, and reports them", () => {
+    const root = fixture(confirm("kiro"));
+    mkdirSync(join(root, AGENT_DIRS.kiro), { recursive: true });
+    writeFileSync(join(root, AGENT_DIRS.kiro, "mine.json"), "{}\n");
+    mkdirSync(join(root, AGENT_DIRS.cursor, "team"), { recursive: true });
+    writeFileSync(join(root, AGENT_DIRS.cursor, "team", "helper.md"), "mine\n");
+    const result = writePlan(root, plan(root));
+    expect(result.deleted).toEqual([]);
+    expect(result.unowned).toEqual([`${AGENT_DIRS.cursor}/team`, `${AGENT_DIRS.kiro}/mine.json`]);
+    expect(checkPlan(root, plan(root))).toEqual([]);
+
+    // Taking back the confirmations deletes the generated files and keeps the owner's.
+    const models = JSON.parse(readFileSync(join(root, "chrysalis", "models.yaml"), "utf8"));
+    for (const cls of MODEL_CLASSES) models.tools.kiro[cls].confirmed = false;
+    writeFileSync(join(root, "chrysalis", "models.yaml"), JSON.stringify(models));
+    writePlan(root, plan(root));
+    expect(readdirSync(join(root, AGENT_DIRS.kiro))).toEqual(["mine.json"]);
+    expect(existsSync(join(root, AGENT_DIRS.cursor, "team", "helper.md"))).toBe(true);
+  });
+
+  test("refuses a symlinked tool or agent folder, and deletes nothing through it", () => {
+    for (const link of [".kiro", AGENT_DIRS.kiro]) {
+      const root = fixture(confirm("kiro"));
+      writePlan(root, plan(root));
+      const outside = tempDir();
+      writeFileSync(join(outside, "precious.txt"), "keep\n");
+      // Point the folder at a folder outside the repository that holds a file the manifest names.
+      mkdirSync(join(outside, "agents"), { recursive: true });
+      writeFileSync(join(outside, "agents", "tpm.json"), "keep\n");
+      rmSync(join(root, link), { recursive: true });
+      symlinkSync(link === ".kiro" ? outside : join(outside, "agents"), join(root, link));
+      const models = JSON.parse(readFileSync(join(root, "chrysalis", "models.yaml"), "utf8"));
+      for (const cls of MODEL_CLASSES) models.tools.kiro[cls].confirmed = false;
+      writeFileSync(join(root, "chrysalis", "models.yaml"), JSON.stringify(models));
+      expect(() => writePlan(root, plan(root)), link).toThrow(UnsafePathError);
+      expect(readFileSync(join(outside, "agents", "tpm.json"), "utf8")).toBe("keep\n");
+      expect(readFileSync(join(outside, "precious.txt"), "utf8")).toBe("keep\n");
+    }
+  });
+
+  test("merges its entries into the copy's Claude Code settings, and keeps the rest", () => {
+    const root = fixture();
+    mkdirSync(join(root, ".claude"), { recursive: true });
+    const theirs = {
+      env: { FOO: "1" },
+      permissions: { allow: ["Bash(npm test)"], deny: ["Bash(rm -rf *)", "Bash(git rebase)"] },
+      hooks: { PreToolUse: [{ matcher: "Bash", hooks: [{ type: "command", command: "./audit.sh" }] }], Stop: [{ hooks: [{ type: "command", command: "./done.sh" }] }] },
+    };
+    writeFileSync(join(root, CLAUDE_SETTINGS), JSON.stringify(theirs));
+    expect(checkPlan(root, plan(root))).toContain(`${CLAUDE_SETTINGS} differs from what the generator writes.`);
+    writePlan(root, plan(root));
+    const merged = JSON.parse(readFileSync(join(root, CLAUDE_SETTINGS), "utf8"));
+    expect(merged.env).toEqual({ FOO: "1" });
+    expect(merged.permissions.allow).toEqual(["Bash(npm test)"]);
+    expect(merged.permissions.deny).toEqual([...DENIED_PATTERNS.map((p) => `Bash(${p})`), "Bash(rm -rf *)"]);
+    expect(merged.hooks.Stop).toEqual(theirs.hooks.Stop);
+    expect(merged.hooks.PreToolUse.map((e: any) => e.hooks[0].command)).toEqual([
+      'bun "$CLAUDE_PROJECT_DIR/chrysalis/scripts/hooks/deny-commands.ts"',
+      'bun "$CLAUDE_PROJECT_DIR/chrysalis/scripts/hooks/write-scope.ts"',
+      "./audit.sh",
+    ]);
+    expect(checkPlan(root, plan(root))).toEqual([]);
+    expect(writePlan(root, plan(root)).written).toEqual([]);
+
+    // A deny entry the generator stops writing is removed, and the copy's own entries stay.
+    const manifest = JSON.parse(readFileSync(join(root, MANIFEST), "utf8"));
+    manifest.claudeDeny.push("Bash(old rule)");
+    writeFileSync(join(root, MANIFEST), JSON.stringify(manifest));
+    merged.permissions.deny.push("Bash(old rule)");
+    writeFileSync(join(root, CLAUDE_SETTINGS), JSON.stringify(merged));
+    writePlan(root, plan(root));
+    const again = JSON.parse(readFileSync(join(root, CLAUDE_SETTINGS), "utf8"));
+    expect(again.permissions.deny).not.toContain("Bash(old rule)");
+    expect(again.permissions.deny).toContain("Bash(rm -rf *)");
+  });
+
+  test("stops without writing when the Claude Code settings aren't a JSON object", () => {
+    const root = fixture();
+    mkdirSync(join(root, ".claude"), { recursive: true });
+    writeFileSync(join(root, CLAUDE_SETTINGS), "[]");
+    expect(() => writePlan(root, plan(root))).toThrow("isn't a JSON object");
+    expect(existsSync(join(root, KIRO_HOOK))).toBe(false);
   });
 });
 

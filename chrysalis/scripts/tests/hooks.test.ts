@@ -1,9 +1,9 @@
 // Tests for the tool hooks: the command hook that Kiro and Claude Code run before every shell
 // command, and Claude Code's write-scope hook. See factory ADR 0032.
 import { afterEach, describe, expect, test } from "bun:test";
-import { cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { deniedCommand, effectiveCommands, parseShell } from "../lib/commands";
+import { DYNAMIC, PATTERN, deniedCommand, effectiveCommands, parseShell, plain } from "../lib/commands";
 import { decide } from "../hooks/deny-commands";
 import { branchApp, writeDecision } from "../hooks/write-scope";
 import { cleanup, tempDir } from "./helpers";
@@ -26,7 +26,7 @@ describe("parseShell", () => {
       `EOF`,
       `git status`,
     ].join("\n");
-    expect(parseShell(text)).toEqual([
+    expect(parseShell(text).map((argv) => argv.map(plain))).toEqual([
       ["cd", "apps/todo"],
       ["FOO=1", "bun", "run", "check"],
       ["tail", "-5"],
@@ -42,7 +42,17 @@ describe("parseShell", () => {
     expect(effectiveCommands(["env", "-u", "X", "A=1", "sudo", "-u", "me", "/usr/bin/gh", "api", "x"])).toEqual([["gh", "api", "x"]]);
     expect(effectiveCommands(["bash", "-lc", "git status && git rebase main"])).toEqual([["git", "status"], ["git", "rebase", "main"]]);
     expect(effectiveCommands(["eval", "git", "reset", "--hard"])).toEqual([["git", "reset", "--hard"]]);
-    expect(effectiveCommands(["timeout", "-s", "KILL", "30", "xargs", "-n", "1", "git", "push"])).toEqual([["git", "push"]]);
+    // xargs adds arguments the hook can't see, so the command gets an unknown last argument.
+    expect(effectiveCommands(["timeout", "-s", "KILL", "30", "xargs", "-n", "1", "git", "push"])).toEqual([["git", "push", DYNAMIC]]);
+    expect(effectiveCommands(["env", "-S", "git rebase master"])).toEqual([["git", "rebase", "master"]]);
+    expect(effectiveCommands(["find", ".", "-exec", "git", "reset", "--hard", ";"])).toEqual([["find", ".", "-exec", "git", "reset", "--hard", ";"], ["git", "reset", "--hard"]]);
+  });
+
+  test("marks the parts of a word the shell decides at run time", () => {
+    expect(parseShell("g$Xh api")).toEqual([[`g${DYNAMIC}$Xh`, "api"]]);
+    expect(plain(parseShell("g${X}h")[0]![0]!)).toBe("g${X}h");
+    expect(parseShell("echo '$HOME' \\*")).toEqual([["echo", "$HOME", "*"]]);
+    expect(parseShell("ls *.md")).toEqual([["ls", `${PATTERN}*.md`]]);
   });
 });
 
@@ -79,6 +89,39 @@ describe("deniedCommand", () => {
     "bash -c 'gh api user'",
     "GH_TOKEN=x gh api user",
     "(cd apps/todo && git reset --hard)",
+    // Shell syntax the parser must see through. Each was a bypass in the code review of 2026-12-09.
+    "{ git rebase master; }",
+    "if true; then git reset --hard; fi",
+    "while true; do gh api user; done",
+    "! git rebase master",
+    "f() { git rebase master; }",
+    "function f { git rebase master; }",
+    "env -S 'git rebase master'",
+    "env --split-string='gh api user'",
+    "find . -exec git reset --hard ';'",
+    "alias x='git rebase master'",
+    // Names and arguments whose value the hook can't know.
+    "g${X}h api user",
+    "$CMD api user",
+    "git push origin ma${X}ster",
+    "git push origin $BRANCH",
+    "git $SUB master",
+    "gh $(echo api) user",
+    'gh "$SUB" user',
+    "echo api | xargs gh",
+    "echo master | xargs git push origin",
+    "g?t rebase master",
+    "git push origin mast[e]r",
+    "bash -c \"$SCRIPT\"",
+    // A push without a refspec follows git config, which can send it to master.
+    "git push",
+    "git push origin",
+    "git push -u origin",
+    "git -c remote.origin.push=HEAD:refs/heads/master push origin",
+    "git -c remote.origin.push=HEAD:refs/heads/master push origin factory/9-x",
+    "git config remote.origin.push HEAD:refs/heads/master",
+    "git config alias.save rebase",
+    "git -c alias.save=rebase save master",
   ];
   for (const command of blocked) {
     test(`blocks ${command}`, () => {
@@ -89,8 +132,16 @@ describe("deniedCommand", () => {
   const allowed = [
     "git push -u origin factory/9-tool-generator",
     "git push origin factory/9-master-notes",
-    "git push",
+    "git push origin HEAD",
     "git status --short --branch",
+    "git log --oneline -- '*.ts'",
+    "git diff master...HEAD",
+    'echo "$HOME" && git status',
+    "for f in *.md; do echo $f; done",
+    "git config --get remote.origin.push",
+    "if git diff --quiet; then echo clean; fi",
+    "ls *.md | xargs wc -l",
+    "[ -f x ] && git status",
     "git branch --list",
     "git branch -d merged-branch",
     "git reset --soft HEAD~1",
@@ -108,10 +159,15 @@ describe("deniedCommand", () => {
     });
   }
 
-  test("blocks a push that names no branch, or HEAD, only when master is checked out", () => {
-    expect(denied("git push", "master")).toContain("to master is denied");
+  test("blocks a push without a refspec on any branch, and a push of HEAD only when master is checked out", () => {
+    expect(denied("git push", "factory/9-x")).toContain("without a remote and branch is denied");
     expect(denied("git push -u origin HEAD", "master")).toContain("to master is denied");
     expect(denied("git push origin HEAD", "factory/9-x")).toBeNull();
+  });
+
+  test("blocks a name or argument it can't read, with a reason", () => {
+    expect(denied("g${X}h api user")).toContain("can't tell whether it's denied");
+    expect(denied("git push origin mast[e]r")).toContain("unquoted");
   });
 
   test("reads the branch from the folder that git -C or cd names", () => {
@@ -120,8 +176,8 @@ describe("deniedCommand", () => {
       seen.push(dir);
       return "master";
     };
-    expect(deniedCommand("cd ../other && git push", { cwd: "/repo/app", branchOf })).toContain("to master");
-    expect(deniedCommand("git -C sub push", { cwd: "/repo", branchOf })).toContain("to master");
+    expect(deniedCommand("cd ../other && git push origin HEAD", { cwd: "/repo/app", branchOf })).toContain("to master");
+    expect(deniedCommand("git -C sub push origin HEAD", { cwd: "/repo", branchOf })).toContain("to master");
     expect(seen).toEqual(["/repo/other", "/repo/sub"]);
   });
 
@@ -149,7 +205,7 @@ describe("the command hook", () => {
       hook_event_name: "PreToolUse",
       cwd: "/repo",
       tool_name: "execute_bash",
-      tool_input: { command: "git push", description: "Push the branch", cwd: "/repo/backlog", run_in_background: false, timeout: null },
+      tool_input: { command: "git push origin HEAD", description: "Push the branch", cwd: "/repo/backlog", run_in_background: false, timeout: null },
     };
     const seen: string[] = [];
     expect(decide(JSON.stringify(input), (dir) => (seen.push(dir), "master"))).toContain("to master is denied");
@@ -236,5 +292,27 @@ describe("the write-scope hook", () => {
     expect(writeDecision({ root, path: "apps/todo/src/app.css", agent: null, branch: "todo/x" })).toBeNull();
     // Files outside the repository are left to Claude Code's own rules.
     expect(writeDecision({ root, path: "/tmp/notes.md", agent: "backend", branch: "todo/x" })).toBeNull();
+  });
+
+  test("checks where a symlink leads, not the path it's reached by", () => {
+    const root = repo();
+    const outside = tempDir();
+    const server = join(root, "apps", "todo", "src", "lib", "server");
+    mkdirSync(server, { recursive: true });
+    mkdirSync(join(root, "backlog", "todo"), { recursive: true });
+    mkdirSync(join(root, "apps", "todo", "src", "routes"), { recursive: true });
+    symlinkSync(join(root, "backlog"), join(server, "to-backlog"));
+    symlinkSync(join(root, "apps", "todo", "src", "routes"), join(server, "to-routes"));
+    symlinkSync(outside, join(server, "to-outside"));
+    symlinkSync(join(root, "backlog", "todo", "0001-x.md"), join(server, "dangling.ts"));
+    const edit = (path: string, agent: string | null = "backend") => writeDecision({ root, path, agent, branch: "todo/due-dates-01" });
+
+    expect(edit("apps/todo/src/lib/server/to-backlog/todo/0001-x.md")).toContain("leads through a symlink to backlog/todo/0001-x.md");
+    expect(edit("apps/todo/src/lib/server/to-backlog/todo/0001-x.md", null)).toContain("symlink");
+    expect(edit("apps/todo/src/lib/server/to-routes/+page.svelte")).toContain("symlink");
+    expect(edit("apps/todo/src/lib/server/to-outside/new/file.ts")).toContain("outside the repository");
+    expect(edit("apps/todo/src/lib/server/dangling.ts")).toContain("symlink");
+    // A new file under a real folder in scope still passes.
+    expect(edit("apps/todo/src/lib/server/tasks.ts")).toBeNull();
   });
 });

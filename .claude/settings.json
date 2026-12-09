@@ -12,6 +12,7 @@
       "Bash(gh pr merge *)",
       "Bash(gh pr review)",
       "Bash(gh pr review *)",
+      "Bash(git push)",
       "Bash(git push * master)",
       "Bash(git push * master *)",
       "Bash(git push * *:master)",

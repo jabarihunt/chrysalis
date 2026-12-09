@@ -47,7 +47,7 @@ Open the repository in Cursor, Kilo, Kiro, or Claude Code. Each one loads [AGENT
 
 A tool lists the agents in its menus once your copy confirms that tool's models in `chrysalis/models.yaml` and you run `bun chrysalis/scripts/generate.ts`. The template confirms no models, because tools retire models and each plan offers different ones. Until your copy confirms them, the TPM starts each agent with a brief that names its file.
 
-Whatever the models, Kiro and Claude Code block the commands no agent may run, such as `gh pr merge`, `gh api`, and `git push` to `master`. Claude Code also blocks each agent's edits outside its write scope.
+Whatever the models, Kiro and Claude Code block the commands no agent may run, such as `gh pr merge`, `gh api`, and `git push` to `master`. Claude Code also blocks each agent's edits outside its write scope. The generator merges its rules into your `.claude/settings.json` and keeps your own entries. It deletes only the files that `chrysalis/generated.json` says it wrote.
 
 ## Layout
 
