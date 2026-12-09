@@ -76,3 +76,20 @@ Model: Kiro, Claude Opus 5.5.
 The factory-maintainer reported one change from the approved Q-19 behavior, as sent: "If the Claude Code write hook blocked edits under apps/ whenever no agent name arrives, it would stop Cursor's implementers from writing app code. So without an agent name, the hook now only blocks edits under backlog/. Named subagents are still held to their exact scope, and check.ts will still catch commits by the TPM or factory-maintainer outside their scopes." Cursor's docs say it runs the hooks in .claude/settings.json by default. This applies to bb8d332 and factory ADR 0032.
 
 The human: "I confirm the Q-19 change"
+
+### report from factory-maintainer at 2026-12-09T01:00:56Z
+
+Pushed e2b68bf on factory/9-tool-generator. It fixes the six findings in the code review on the pull request (https://github.com/jabarihunt/chrysalis/pull/21#issuecomment-7535500021). That review was posted as a plain comment, not with pr-verdict, so the tracker recorded no block and the issue stays at code-review.
+
+- The command hook fails closed. It looks past reserved words such as {, if, and then, reads the commands inside env -S, find -exec, and alias, and blocks a command whose name, or whose git or gh arguments, come from a variable, a substitution, xargs, or an unquoted glob.
+- git push must name a remote and a branch, and setting remote push refspecs, push config, or git aliases is denied. The human chose this option.
+- Claude Code's write hook checks each edit's real path, and blocks an edit that a symlink sends somewhere else.
+- The generator records what it wrote in chrysalis/generated.json, deletes only those files, and refuses to write or delete through a symlink.
+- The generator merges its entries into .claude/settings.json and keeps the copy's own. The human chose this option.
+- Factory ADR 0034 records the four changes to 0032's design.
+
+Verified: 217 tests pass, including 45 new ones that cover every reproduced bypass. The typecheck passes, generate.ts --check reports current files, and git diff --check is clean. The real hook script blocked each command the review reproduced, and allowed git push origin <branch> and git status.
+
+Not verified: no hook has run inside Claude Code, Cursor, or Kilo, so Q-19 stays open. The link, anchor, and unslop scans weren't run.
+
+Model: Kilo, Claude Opus 5.5.
