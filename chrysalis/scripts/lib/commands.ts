@@ -181,18 +181,29 @@ export function parseShell(text: string): string[][] {
   let argv: string[] = [];
   let word: string | null = null;
   let skipNext = false;
-  const heredocs: { delimiter: string; stripTabs: boolean }[] = [];
+  // The next word is a here-string, which goes to the command's standard input.
+  let hereString = false;
+  let stdin: string[] = [];
+  const heredocs: { delimiter: string; stripTabs: boolean; target: string[] }[] = [];
 
   const endWord = () => {
     if (word === null) return;
-    if (skipNext) skipNext = false;
+    if (hereString) {
+      hereString = false;
+      stdin.push(word);
+    } else if (skipNext) skipNext = false;
     else argv.push(word);
     word = null;
   };
   const endCommand = () => {
     endWord();
-    if (argv.length) commands.push(argv);
+    if (argv.length) {
+      commands.push(argv);
+      // A shell runs a here-string as its program, so the here-string's commands count too.
+      if (stdin.length && feedsShell(argv)) for (const program of stdin) commands.push(...programCommands(program));
+    }
     argv = [];
+    stdin = [];
   };
   const nested = (inner: string) => commands.push(...parseShell(inner));
 
@@ -203,15 +214,20 @@ export function parseShell(text: string): string[][] {
       endCommand();
       i++;
       // Skip the bodies of heredocs that started on the line that just ended.
+      // A shell runs a heredoc body as its program, so its commands count too.
       while (heredocs.length) {
-        const { delimiter, stripTabs } = heredocs.shift()!;
+        const { delimiter, stripTabs, target } = heredocs.shift()!;
+        const body: string[] = [];
         for (;;) {
           if (i >= text.length) throw new ShellParseError(`heredoc ${delimiter} has no end line`);
           const lineEnd = text.indexOf("\n", i);
           const line = text.slice(i, lineEnd < 0 ? text.length : lineEnd);
           i = lineEnd < 0 ? text.length : lineEnd + 1;
-          if ((stripTabs ? line.replace(/^\t+/, "") : line) === delimiter) break;
+          const stripped = stripTabs ? line.replace(/^\t+/, "") : line;
+          if (stripped === delimiter) break;
+          body.push(stripped);
         }
+        if (feedsShell(target)) commands.push(...parseShell(body.join("\n")));
       }
     } else if (c === " " || c === "\t") {
       endWord();
@@ -224,7 +240,7 @@ export function parseShell(text: string): string[][] {
       i++;
     } else if (c === "<" && text.startsWith("<<<", i)) {
       endWord();
-      skipNext = true;
+      hereString = true;
       i += 3;
     } else if (c === "<" && text[i + 1] === "<") {
       endWord();
@@ -249,7 +265,8 @@ export function parseShell(text: string): string[][] {
         }
       }
       if (!delimiter) throw new ShellParseError("heredoc without a delimiter");
-      heredocs.push({ delimiter, stripTabs });
+      // argv is replaced when the command ends, so this keeps the command the body belongs to.
+      heredocs.push({ delimiter, stripTabs, target: argv });
       i = j;
     } else if (c === "<" || c === ">") {
       // A file descriptor number right before the operator belongs to it, as in 2>&1.
@@ -335,6 +352,17 @@ export function unknown(word: string): boolean {
 
 /** A command whose name the hook can't know. deniedCommand blocks it. */
 const UNKNOWN_COMMAND = [DYNAMIC];
+
+/** True when a command is, or runs, a shell, which reads its program from standard input when it has no -c. */
+function feedsShell(argv: string[]): boolean {
+  return effectiveCommands(argv).some(([name]) => SHELLS.has(name!));
+}
+
+/** The commands in a here-string a shell runs. A here-string the hook can't read is an unknown command. */
+function programCommands(program: string): string[][] {
+  if (program.includes(DYNAMIC)) return [UNKNOWN_COMMAND];
+  return parseShell(plain(program));
+}
 
 /** Parses a string the shell runs as a command line, such as sh -c's. An unknown string is an unknown command. */
 function commandLine(text: string): string[][] {
@@ -510,6 +538,16 @@ function gitProblem(raw: string[], cwd: string, branchOf: (dir: string) => strin
   let i = 0;
   while (i < raw.length && plain(raw[i]!).startsWith("-")) {
     const a = plain(raw[i]!);
+    // Git's long options also take their value after =, as in --config-env=alias.x=E.
+    const eq = a.indexOf("=");
+    if (a.startsWith("--") && eq > 0 && GIT_VALUE_OPTIONS.has(a.slice(0, eq))) {
+      if (unknown(raw[i]!)) return UNKNOWN;
+      const name = a.slice(0, eq);
+      const value = a.slice(eq + 1);
+      if (name === "--config-env" && RISKY_CONFIG.test(value.split("=")[0]!)) return CONFIG;
+      i++;
+      continue;
+    }
     if (GIT_VALUE_OPTIONS.has(a)) {
       const value = raw[i + 1] ?? "";
       if (unknown(value)) return UNKNOWN;

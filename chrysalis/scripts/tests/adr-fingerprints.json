@@ -32,5 +32,6 @@
   "0031-jabstack-apps-use-neon-through-postgres-js-with-pglite-per-slice.md": "84f711ff15fb91c5361cc2e9756eb6e3e1e33062c8617ec82048762e131f87d4",
   "0032-tool-files-enforce-scopes-and-denied-commands.md": "85958056262e72da642eb12a0afe56d1547c8a07666c1eff59937e96640602ce",
   "0033-agent-files-need-confirmed-models-and-the-template-confirms-none.md": "e20d01d1241f09688bc523307f708569953c2997ea8f670b81cae6dad3281a6c",
-  "0034-command-hook-fails-closed-and-the-generator-owns-only-what-it-wrote.md": "ac9096d0dfd13c264d29c9de6c699e12fae676c6b15d594f62e8ef3044e2559f"
+  "0034-command-hook-fails-closed-and-the-generator-owns-only-what-it-wrote.md": "ac9096d0dfd13c264d29c9de6c699e12fae676c6b15d594f62e8ef3044e2559f",
+  "0035-the-command-hook-guards-against-mistakes-not-evasion.md": "0ac8d0891a5e8e2e150c205090ae0491730363a0239db6e4d20f44e2097f057e"
 }

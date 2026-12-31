@@ -122,6 +122,17 @@ describe("deniedCommand", () => {
     "git config remote.origin.push HEAD:refs/heads/master",
     "git config alias.save rebase",
     "git -c alias.save=rebase save master",
+    // A shell runs a here-string or heredoc as its program. Raised in the code review of 2026-12-31.
+    'bash <<< "gh api user"',
+    "sh <<< 'git rebase master'",
+    "env bash <<< 'gh pr merge 21'",
+    'bash <<< "$SCRIPT"',
+    "bash <<'EOF'\ngh pr merge 21\nEOF",
+    "cat x | bash <<EOF\ngit status\ngit reset --hard\nEOF",
+    "bash <<-EOF\n\tgit rebase master\n\tEOF",
+    // Git's --name=value form. Raised in the same review.
+    "E='!gh api user' git --config-env=alias.x=E x",
+    "git --config-env=remote.origin.push=E push origin factory/9-x",
   ];
   for (const command of blocked) {
     test(`blocks ${command}`, () => {
@@ -142,6 +153,12 @@ describe("deniedCommand", () => {
     "if git diff --quiet; then echo clean; fi",
     "ls *.md | xargs wc -l",
     "[ -f x ] && git status",
+    // Text that goes to a program other than a shell is data, not commands.
+    "grep -c api <<< 'gh api user'",
+    "bun chrysalis/scripts/tracker.ts comment factory#9 --body-file - <<< 'git rebase is denied'",
+    "bash <<'EOF'\ngit status\nEOF",
+    "git --config-env=user.name=NAME commit -m x",
+    "git --git-dir=.git status",
     "git branch --list",
     "git branch -d merged-branch",
     "git reset --soft HEAD~1",

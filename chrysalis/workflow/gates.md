@@ -107,7 +107,7 @@ Until `check.ts` exists, the agent writes "check.ts: not built yet" under the ve
 
 The agent blocks on any spec-axis finding, a missing link, a write-scope violation, or a breach of a documented standard. It reports code smells without blocking.
 
-Every factory pull request goes through this gate, and the factory-maintainer is the fix owner for its findings. The human may waive the gate for one factory pull request. The factory-maintainer then records the waiver as a `decision` comment on the issue, in the human's words, before setting `ready-to-merge`. [Factory ADR 0028](../docs/adr/0028-factory-pull-requests-go-through-code-review.md) explains why.
+Every factory pull request goes through this gate, and the factory-maintainer is the fix owner for its findings. The human may waive the gate for one factory pull request. The factory-maintainer then records the waiver as a `decision` comment on the issue, in the human's words, before setting `ready-to-merge`. [Factory ADR 0028](../docs/adr/0028-factory-pull-requests-go-through-code-review.md) explains why. For a change to the command hook, a route to a denied command blocks only when agents write it in ordinary work. A route that only an agent trying to get around the rules would take is a note, as [factory ADR 0035](../docs/adr/0035-the-command-hook-guards-against-mistakes-not-evasion.md) says.
 
 ## Automated checks
 
