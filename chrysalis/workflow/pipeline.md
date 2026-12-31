@@ -112,7 +112,7 @@ flowchart TD
 
 1. The TPM creates a `small-change` issue with status `criteria-review`. The body states the change, shows each small-change check holding, and lists acceptance criteria for anything a user could observe.
 2. The human approves the criteria, and the TPM sets `approved` and creates the branch. Under `risk-based` approval, the TPM sets `approved` without asking, because a small change touches nothing sensitive by definition.
-3. If the issue has acceptance criteria, they go through RED as in step 8 of the feature path, including the RED review. Otherwise the TPM sets `implementing` directly.
+3. If the issue has acceptance criteria, they go through RED as in step 8 of the feature path, including the RED review. Each test name starts with the issue reference and the criterion ID, as in `[todo#14 AC-02]`. Otherwise the TPM sets `implementing` directly.
 4. One implementer makes the change. If the implementer finds the change isn't small, it stops and says so on the issue, and the TPM reclassifies the request as a feature.
 5. The work continues at step 10 of the feature path. The docs step runs only if docs for people change.
 
@@ -219,4 +219,4 @@ To escalate, the TPM saves the current status in `prior_status`, sets `needs-hum
 
 ## Checks
 
-`chrysalis/scripts/check.ts` runs the automated checks listed in [the gates file](gates.md#automated-checks), on demand and in CI. The TPM runs it before setting `ready-for-pr`, and the code review agent runs it on every review.
+`chrysalis/scripts/check.ts` runs the automated checks listed in [the gates file](gates.md#automated-checks), on demand and in CI. The TPM runs it before setting `ready-for-pr`, and the code review agent runs it on every review. CI runs it on every pull request to `master`.

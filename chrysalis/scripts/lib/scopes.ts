@@ -1,6 +1,6 @@
 // Turns an agent's write_scope into file patterns, and checks a path against them.
 // The generator writes loose patterns, because a generated file can't know which app a run is for.
-// The Claude Code write hook, and later check.ts, use the exact patterns for one app. See factory ADR 0032.
+// The Claude Code write hook and check.ts use the exact patterns for one app. See factory ADR 0032.
 import { APP_PLACEHOLDER, ROOT_FILES } from "./factory";
 import type { StackProfile } from "./factory";
 

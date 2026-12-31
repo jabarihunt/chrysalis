@@ -71,7 +71,7 @@ When an agent posts a `question`, read who it's for.
 - A gate's block stands until the same gate passes. Brief the fix owner the verdict names, then brief that gate again.
 - After a fix, rerun every gate whose pass the fix invalidated, in [gate order](../workflow/gates.md).
 - On a gate's third block on one issue, escalate.
-- Run `bun chrysalis/scripts/check.ts` before you set `ready-for-pr`.
+- Run `bun chrysalis/scripts/check.ts` before you set `ready-for-pr`. Push `backlog` with `git push origin backlog` right before `pr-open`, so CI can read the issue.
 - When a code review finding is in the pull request's title or body, brief the fix owner for a corrected title or body, and apply it with `tracker pr-edit`. Every edit withdraws any code review pass, so brief the code review agent again after it, even after a pass.
 
 ## Report

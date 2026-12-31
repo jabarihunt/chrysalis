@@ -132,3 +132,4 @@ test:
   clock: page.clock
   repeat_option: "--repeat-each <count>"
   title: "[<slice-id> <criterion-id>] <criterion-name>"
+  red_command: bunx playwright test --reporter=json <files>
