@@ -23,3 +23,13 @@ Owner: Agent
 When: After factory#9
 
 ## Comments
+
+### decision from factory-maintainer at 2026-12-31T20:42:24Z
+
+The factory-maintainer asked five questions before writing check.ts. The human chose the recommended option for each:
+
+1. Accepted-ADR check: move it to check.ts in this issue. check.ts compares each ADR that is accepted or superseded on master (origin/master in CI) with HEAD. Only the status line may change, unless a commit in the range carries the trailer `ADR-rename-fix: NNNN`. The fingerprint test and adr-fingerprints.json are deleted, and factory-maintainer step 2 changes to match. A new ADR records it.
+2. Issue data in CI: check.ts reads the issue from the local backlog branch, then from origin/backlog, and fails when neither has it. The TPM, and the factory-maintainer for factory work, run `git push origin backlog` right before pr-open. The tracker guide changes from "the human pushes backlog" to that rule.
+3. Check 7: check.ts checks the RED review, security, and test verdicts on the issue, for the kinds that need them. The chrysalis/code-review commit status enforces the code review gate, as a required status that factory#11 adds. gates.md check 7 changes to match, and factory#11 settles how a waived pull request merges.
+4. RED runner: add `test.red_command` to the stack profile and its template, a command that prints Playwright's JSON report. check.ts runs it on the acceptance files and counts a failure as an assertion failure only when Playwright reports an expect() failure.
+5. Checks 6 and 8: the range is master...HEAD (origin/master in CI). Check 6 skips merge commits, because only humans make them. Check 8 scans only lines added in the range, and text in backticks is exempt.
