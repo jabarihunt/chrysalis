@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-13: Can each tool hide subagents from the user's menu?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
