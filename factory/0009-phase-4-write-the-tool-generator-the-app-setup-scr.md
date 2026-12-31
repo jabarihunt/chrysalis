@@ -1,14 +1,14 @@
 ---
 kind: factory
 title: "Phase 4: Write the tool generator, the app setup script, and check.ts"
-status: blocked
+status: code-review
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/9-tool-generator
 pr: https://github.com/jabarihunt/chrysalis/pull/21
-blocked_by: code-review
+blocked_by: none
 blocks: {code-review: 1}
 prior_status: none
 ---
