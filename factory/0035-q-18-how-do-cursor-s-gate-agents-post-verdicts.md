@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-18: How do Cursor's gate agents post verdicts?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
