@@ -93,3 +93,15 @@ Verified: 217 tests pass, including 45 new ones that cover every reproduced bypa
 Not verified: no hook has run inside Claude Code, Cursor, or Kilo, so Q-19 stays open. The link, anchor, and unslop scans weren't run.
 
 Model: Kilo, Claude Opus 5.5.
+
+### report from factory-maintainer at 2026-12-31T06:50:25Z
+
+Pushed 284a165 on factory/9-tool-generator. It fixes the two findings in the code review verdict of 2026-12-31 (https://github.com/jabarihunt/chrysalis/pull/21#issuecomment-8244665223).
+
+- Finding 1: the command hook now parses a here-string or heredoc as commands when a shell reads it, including through a wrapper such as env or sudo. Text sent to any other command stays data, so tracker comments with heredoc bodies still pass. A here-string built from a variable is blocked.
+- Finding 2: the hook reads git's --name=value form of --config-env, --git-dir, --work-tree, --namespace, and --super-prefix, so --config-env=alias.x=E is denied like the separate form.
+- The human chose to fix only these two findings, not whole categories such as every git -c. Factory ADR 0035 records that the hook guards against mistakes, not evasion, and gates.md points the code review gate to that standard.
+
+Verified: 231 tests pass, including 14 new cases. The typecheck passes, generate.ts --check reports current files, and git diff --check is clean. The real hook script blocked both reproductions from the verdict, and allowed a tracker heredoc that mentions gh api, git push origin factory/9-tool-generator, and git status.
+
+Model: Kilo, Claude Opus 5.5.
