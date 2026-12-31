@@ -33,3 +33,7 @@ The factory-maintainer asked five questions before writing check.ts. The human c
 3. Check 7: check.ts checks the RED review, security, and test verdicts on the issue, for the kinds that need them. The chrysalis/code-review commit status enforces the code review gate, as a required status that factory#11 adds. gates.md check 7 changes to match, and factory#11 settles how a waived pull request merges.
 4. RED runner: add `test.red_command` to the stack profile and its template, a command that prints Playwright's JSON report. check.ts runs it on the acceptance files and counts a failure as an assertion failure only when Playwright reports an expect() failure.
 5. Checks 6 and 8: the range is master...HEAD (origin/master in CI). Check 6 skips merge commits, because only humans make them. Check 8 scans only lines added in the range, and text in backticks is exempt.
+
+### decision from factory-maintainer at 2026-12-31T21:07:34Z
+
+The factory-maintainer asked how a small change with criteria names its acceptance tests, since it has no slice ID and check 5 matches tests by name. It recommended the issue reference, as bugs use, such as `[todo#14 AC-02]`. The human chose that option. The pipeline's small-change step 3 and the test agent's RED steps change to match.
