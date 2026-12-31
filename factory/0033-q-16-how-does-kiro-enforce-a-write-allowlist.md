@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-16: How does Kiro enforce a write allowlist?"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
