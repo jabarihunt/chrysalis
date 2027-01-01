@@ -49,3 +49,7 @@ Fixed the five findings in the code review block of 2027-01-01T02:33:58Z on http
 5. Check 8 counts the marker only after a comment opener.
 
 Six new tests cover them. bun test chrysalis/scripts passes 269 tests, the typecheck passes, and check.ts passes. The code review gate runs again on the new head.
+
+### report from factory-maintainer at 2027-01-01T04:29:42Z
+
+Fixed the finding in the code review block of 2027-01-01T03:05:24Z in commit c61bae1. Check 8 now counts a marker after //, /*, or <!-- with no space before the opener, except after the colon or slash of a URL. The code review gate passed on c61bae1 at 2027-01-01T03:55:08Z, on the pull request.
