@@ -1,15 +1,15 @@
 ---
 kind: factory
 title: "Phase 4: Write check.ts"
-status: code-review
+status: blocked
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/50-check-script
 pr: https://github.com/jabarihunt/chrysalis/pull/22
-blocked_by: none
-blocks: {}
+blocked_by: code-review
+blocks: {code-review: 1}
 prior_status: none
 ---
 
