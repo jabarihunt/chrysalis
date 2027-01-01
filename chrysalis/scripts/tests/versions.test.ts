@@ -30,6 +30,17 @@ describe("versions", () => {
     expect(await checkRequirements({ nope: "^1.0.0" }, "profile.yaml")).toEqual(['profile.yaml: requirements.nope must look like ">=1.2.3". Got "^1.0.0".']);
   });
 
+  test("CI installs exactly the minimum Bun, and pins each action to a full commit SHA", async () => {
+    const workflow = await Bun.file(resolve(import.meta.dir, "..", "..", "..", ".github", "workflows", "checks.yml")).text();
+    expect(workflow).toContain(`bun-version: ${MINIMUM.bun}\n`);
+    const uses = [...workflow.matchAll(/^\s*-?\s*uses:\s*(\S+)(.*)$/gm)];
+    expect(uses.length).toBeGreaterThan(0);
+    for (const [, action, rest] of uses) {
+      expect(action).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/);
+      expect(rest).toMatch(/^ # v\d+\.\d+\.\d+$/);
+    }
+  });
+
   test("the README lists the same minimums", async () => {
     const readme = await Bun.file(resolve(import.meta.dir, "..", "..", "..", "README.md")).text();
     const short = (v: string) => v.replace(/\.0$/, "");

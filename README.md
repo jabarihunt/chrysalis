@@ -2,11 +2,11 @@
 
 Chrysalis is an agentic software factory. You make a request to a TPM agent. The TPM breaks it into slices and runs each slice through spec, implementation, and gate agents. Every slice gets a spec and failing tests before any feature code is written. You approve the scope and the acceptance criteria, and you merge the pull requests that the TPM opens.
 
-Chrysalis is a draft. Phase 1 wrote the workflow and templates, phase 2 wrote the agent files and model classes, and phase 3 built the tracker CLI and every skill, with security-review as a stub. Phase 4 now has the JabStack stack profile, the tool generator, the check script, and the app setup script. CI and evals come next, tracked as factory issues in the local tracker.
+Chrysalis is a draft. Phase 1 wrote the workflow and templates, phase 2 wrote the agent files and model classes, and phase 3 built the tracker CLI and every skill, with security-review as a stub. Phase 4 now has the JabStack stack profile, the tool generator, the check script, the app setup script, and CI. The evals come next, tracked as factory issues in the local tracker.
 
 ## Requirements
 
-- Bun 1.2.21 or later, for the factory's scripts.
+- Bun 1.4 or later, for the factory's scripts.
 - git 2.42 or later.
 - gh 2.94 or later, logged in, for apps that use the GitHub tracker, and for GitHub pull requests whatever the tracker. The tracker CLI opens pull requests and posts code review verdicts on them through `gh`.
 
@@ -34,7 +34,7 @@ Your copy is a snapshot. It has no link back to this repository. You change its 
    gh api -X POST repos/<you>/<your-repo>/rulesets --input .github/rulesets/protect-master.json
    ```
 
-   A private repository needs GitHub Pro or Team for rulesets.
+   A private repository needs GitHub Pro or Team for rulesets. The ruleset requires the `checks` job from `.github/workflows/checks.yml` and the `chrysalis/code-review` status before a merge.
 
 Build apps in a copy, not a fork. A fork of a public repository stays public, so apps built in one are public too.
 
@@ -57,6 +57,7 @@ Whatever the models, Kiro and Claude Code block the commands no agent may run, s
 | `CLAUDE.md` | An import of `AGENTS.md`, so Claude Code loads it reliably |
 | `LICENSE` | The MIT license |
 | `.github/rulesets/` | The `master` ruleset for each copy to import |
+| `.github/workflows/` | The `checks` workflow, which runs the tests, the typecheck, and `check.ts` on every pull request |
 | `.cursor/`, `.kilo/`, `.kiro/`, `.claude/` | Tool config that `bun chrysalis/scripts/generate.ts` writes. Don't edit it by hand. The template has only the Kiro command hook and the Claude Code settings. |
 | `apps/` | One folder per app, created by app setup. The template has none. |
 | `chrysalis/agents/` | One file per agent, with its role, write scope, skills, and model class |

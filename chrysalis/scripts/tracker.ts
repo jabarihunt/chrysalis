@@ -7,7 +7,7 @@ import { run } from "./lib/proc";
 import type { Adapter } from "./lib/tracker/adapter";
 import { GitHubAdapter } from "./lib/tracker/github";
 import { LocalAdapter } from "./lib/tracker/local";
-import { editPr, openPr, postPrVerdict } from "./lib/tracker/pr";
+import { editPr, openPr, postPrVerdict, postPrWaiver } from "./lib/tracker/pr";
 import {
   COMMENT_TYPE_NAMES,
   GATE_NAMES,
@@ -27,6 +27,7 @@ import {
   planPrEdit,
   planPrOpen,
   planPrVerdict,
+  planPrWaive,
   planSet,
 } from "./lib/tracker/rules";
 import type { Issue, Kind, RepoFacts, Status } from "./lib/tracker/rules";
@@ -48,6 +49,7 @@ Commands:
   pr-open <ref> --title <title> --body-file <path or ->
   pr-edit <ref> [--title <title>] [--body-file <path or ->]
   pr-verdict <ref> --body-file <path or ->
+  pr-waive <ref> --decision <timestamp of the waiver's decision comment>
 
 Kinds: ${KINDS.join(", ")}
 Comment types: ${COMMENT_TYPE_NAMES.join(", ")}
@@ -71,10 +73,11 @@ const COMMANDS: Record<string, Spec> = {
   "pr-open": { ref: true, required: ["title", "body-file"], optional: [] },
   "pr-edit": { ref: true, required: [], optional: ["title", "body-file"] },
   "pr-verdict": { ref: true, required: ["body-file"], optional: [] },
+  "pr-waive": { ref: true, required: ["decision"], optional: [] },
 };
 /** Commands that call gh even when the app uses the local tracker. */
-const PR_COMMANDS = new Set(["pr-open", "pr-edit", "pr-verdict"]);
-const OPTIONS = ["app", "agent", "kind", "title", "body-file", "parent", "status", "gate", "type", "field", "value"] as const;
+const PR_COMMANDS = new Set(["pr-open", "pr-edit", "pr-verdict", "pr-waive"]);
+const OPTIONS = ["app", "agent", "kind", "title", "body-file", "parent", "status", "gate", "type", "field", "value", "decision"] as const;
 
 function knownAgents(): string[] {
   return readdirSync(join(FACTORY_DIR, "agents"))
@@ -269,6 +272,11 @@ async function main(argv: string[]): Promise<unknown> {
       const issue = await getIssue(adapter, ref, app);
       const verdict = planPrVerdict(issue, agent, await readBody(values["body-file"]!));
       return { ref: issue.ref, gate: verdict.gate, verdict: verdict.verdict, ...(await postPrVerdict(issue.pr!, verdict, agent, now())) };
+    }
+    case "pr-waive": {
+      const issue = await getIssue(adapter, ref, app);
+      const decision = planPrWaive(issue, agent, values.decision!);
+      return { ref: issue.ref, waived: true, ...(await postPrWaiver(issue.pr!, issue.ref, decision, agent, now())) };
     }
   }
   return undefined;

@@ -1,0 +1,56 @@
+# Runs the factory's tests, typecheck, and automated checks on every pull request to master. The
+# protect-master ruleset requires the "checks" job. Factory ADR 0038 explains the setup.
+name: checks
+
+on:
+  pull_request:
+    branches: [master]
+    # edited reruns check 1 after pr-edit changes the pull request's body.
+    types: [opened, synchronize, reopened, edited]
+
+# Read-only. check.ts reads GitHub-tracker issues with the job's token.
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      # Full history, so check.ts can compare the pull request with origin/master.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # check.ts reads local-tracker issues from origin/backlog. A copy on the GitHub tracker has none.
+      - name: Fetch the backlog branch
+        run: git fetch --no-tags origin +refs/heads/backlog:refs/remotes/origin/backlog || echo "origin has no backlog branch."
+
+      # MINIMUM.bun in chrysalis/scripts/lib/versions.ts. A test keeps the two in step.
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.0
+
+      - name: Install the scripts' dependencies
+        run: bun install --frozen-lockfile
+        working-directory: chrysalis/scripts
+
+      - name: Set a git identity for the tests' scratch repositories
+        run: |
+          git config --global user.name "chrysalis-ci"
+          git config --global user.email "chrysalis-ci@users.noreply.github.com"
+          git config --global init.defaultBranch master
+
+      - name: Test
+        run: bun test chrysalis/scripts
+
+      - name: Typecheck
+        run: bun run --cwd chrysalis/scripts typecheck
+
+      - name: Check
+        run: bun chrysalis/scripts/check.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
