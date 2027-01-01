@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { writePlan } from "../generate";
-import { ADR_DIR, RENAME_FIX_TRAILER, checkAdrs, checkFrozenSpec, checkFrozenTests, checkGenerated, checkLinks, checkOneArea, checkOneTestPerCriterion, checkRed, checkTodos, checkTrailers, checkVerdicts, formatFailure, readIssue, readRange, redProblem, runChecks } from "../lib/check";
+import { ADR_DIR, RENAME_FIX_TRAILER, checkAdrs, checkNoAppsInTemplate, checkFrozenSpec, checkFrozenTests, checkGenerated, checkLinks, checkOneArea, checkOneTestPerCriterion, checkRed, checkTodos, checkTrailers, checkVerdicts, formatFailure, readIssue, readRange, redProblem, runChecks } from "../lib/check";
 import type { Failure, Work } from "../lib/check";
 import { appStack, loadFactory } from "../lib/factory";
 import { planFiles } from "../lib/generate";
@@ -497,6 +497,25 @@ describe("check 11: accepted ADRs", () => {
     write(root, `${ADR_DIR}/0001-first.md`, readFileSync(join(root, ADR_DIR, "0001-first.md"), "utf8").replace("old/path", "new/path"));
     await commit(root, "Rename", "factory-maintainer", "factory#7", [`${RENAME_FIX_TRAILER}: 0002`]);
     expect(await checkAdrs(await range(root))).toHaveLength(1);
+  });
+});
+
+describe("check 12: no apps in the template", () => {
+  test("passes apps in a copy, and a template without apps", async () => {
+    const root = await factoryRepo();
+    await sh(["git", "remote", "add", "origin", "git@github.com:acme/factory.git"], root);
+    expect(await checkNoAppsInTemplate(await range(root))).toEqual([]);
+    const template = await factoryRepo();
+    await sh(["git", "rm", "--quiet", "-r", "apps"], template);
+    await commit(template, "Remove apps", "factory-maintainer", "factory#1");
+    await sh(["git", "remote", "add", "origin", "https://github.com/jabarihunt/chrysalis.git"], template);
+    expect(await checkNoAppsInTemplate(await range(template))).toEqual([]);
+  });
+
+  test("fails when the template has apps/", async () => {
+    const root = await factoryRepo();
+    await sh(["git", "remote", "add", "origin", "https://github.com/JabariHunt/chrysalis.git"], root);
+    expect(await checkNoAppsInTemplate(await range(root))).toEqual([{ check: 12, file: "apps/", message: expect.stringContaining("public template") }]);
   });
 });
 

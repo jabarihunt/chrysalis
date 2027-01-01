@@ -45,3 +45,30 @@ export async function checkTools(tools: Tool[]): Promise<string[]> {
   }
   return problems;
 }
+
+/** The version text a tool prints, or null when it isn't on PATH or fails. Bun reports its own. */
+async function anyVersionText(tool: string): Promise<string | null> {
+  if (tool === "bun") return Bun.version;
+  const result = await run([tool, "--version"]);
+  return result.code === 0 ? result.stdout : null;
+}
+
+/**
+ * Checks a stack profile's requirements, such as { bun: ">=1.4.0", node: ">=22.17.0" }. Returns one
+ * message for each tool that is missing or older, and for each requirement it can't read.
+ */
+export async function checkRequirements(requirements: Record<string, string>, where: string): Promise<string[]> {
+  const problems: string[] = [];
+  for (const [tool, wanted] of Object.entries(requirements)) {
+    const minimum = wanted.match(/^>=\s*(\d+\.\d+(?:\.\d+)?)$/)?.[1];
+    if (!minimum) {
+      problems.push(`${where}: requirements.${tool} must look like ">=1.2.3". Got "${wanted}".`);
+      continue;
+    }
+    const text = await anyVersionText(tool);
+    const found = text ? parseVersion(text) : null;
+    if (!found) problems.push(`${tool} ${minimum} or later is required by ${where}, and ${tool} wasn't found.`);
+    else if (!atLeast(found, minimum)) problems.push(`${tool} ${minimum} or later is required by ${where}. Found ${found.join(".")}.`);
+  }
+  return problems;
+}

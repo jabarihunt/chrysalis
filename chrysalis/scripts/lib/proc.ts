@@ -1,4 +1,4 @@
-// Runs external commands, such as git and gh, for the factory scripts.
+// Runs external commands, such as git and gh, for the factory scripts, and answers small git questions.
 
 export type RunResult = { code: number; stdout: string; stderr: string };
 
@@ -21,4 +21,9 @@ export async function run(cmd: string[], opts: { cwd?: string; input?: string } 
     proc.exited,
   ]);
   return { code, stdout, stderr };
+}
+
+/** Whether a git ref, such as refs/heads/backlog, exists in the repository at cwd. */
+export async function refExists(ref: string, cwd: string): Promise<boolean> {
+  return (await run(["git", "show-ref", "--verify", "--quiet", ref], { cwd })).code === 0;
 }

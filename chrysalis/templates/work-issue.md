@@ -45,9 +45,13 @@ Environment: <browser, device, data, or account the bug needs>
 
 ## Setup
 
+<The app setup script creates this issue and writes this section.>
+
 App: <app>
 Stack: <stack profile>
 Tracker: <local or github>
+
+<The app's one-sentence description.>
 
 ## Factory
 

@@ -1,7 +1,7 @@
 // Tests for the minimum tool versions.
 import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { MINIMUM, atLeast, checkTools, parseVersion } from "../lib/versions";
+import { MINIMUM, atLeast, checkRequirements, checkTools, parseVersion } from "../lib/versions";
 
 describe("versions", () => {
   test("reads version numbers from each tool's --version output", () => {
@@ -22,6 +22,12 @@ describe("versions", () => {
 
   test("the Bun and git running these tests meet the minimums", async () => {
     expect(await checkTools(["bun", "git"])).toEqual([]);
+  });
+
+  test("checks a stack profile's requirements", async () => {
+    expect(await checkRequirements({ bun: ">=1.0.0", git: ">= 2.0" }, "profile.yaml")).toEqual([]);
+    expect(await checkRequirements({ bun: ">=99.0.0" }, "profile.yaml")).toEqual([`bun 99.0.0 or later is required by profile.yaml. Found ${Bun.version}.`]);
+    expect(await checkRequirements({ nope: "^1.0.0" }, "profile.yaml")).toEqual(['profile.yaml: requirements.nope must look like ">=1.2.3". Got "^1.0.0".']);
   });
 
   test("the README lists the same minimums", async () => {

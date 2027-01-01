@@ -11,6 +11,7 @@ import { planFiles } from "./generate";
 import { run } from "./proc";
 import { exactScope, globToRegExp, inScope } from "./scopes";
 import type { Scope } from "./scopes";
+import { isTemplate } from "./template";
 import { GitHubAdapter } from "./tracker/github";
 import { parseIssueFile } from "./tracker/local";
 import { RESERVED_APP, parseVerdict } from "./tracker/rules";
@@ -28,6 +29,7 @@ export const CHECKS = {
   9: "one area per pull request",
   10: "generated tool files",
   11: "accepted ADRs",
+  12: "no apps in the template",
 } as const;
 export type CheckId = keyof typeof CHECKS;
 
@@ -406,9 +408,36 @@ export async function checkFrozenTests(range: Range, work: Work): Promise<Failur
     .map((file) => ({ check: 4 as const, file, message: `this acceptance test changed after the RED commit ${issue.red_sha}.` }));
 }
 
+// ---- The setup commit ----
+
+/**
+ * The app setup script's commit, which factory ADR 0037 lets through checks 6 and 8: the first commit
+ * on <app>/setup, by the TPM, citing the app's setup issue, changing only files under apps/<app>/, with
+ * an app.yaml whose stack_commit is the commit its stack profile pins. Returns its SHA, or null.
+ */
+export async function setupCommit(range: Range, factory: Factory, issue: Issue | null): Promise<string | null> {
+  const first = range.commits[0];
+  if (!first || first.merge || !issue || issue.kind !== "setup" || issue.app === RESERVED_APP) return null;
+  const app = issue.app;
+  if (range.branch !== `${app}/setup`) return null;
+  if (first.agents.length !== 1 || first.agents[0] !== "tpm" || first.issues.length !== 1 || first.issues[0] !== issue.ref) return null;
+  if (!first.files.length || !first.files.every((f) => f.startsWith(`apps/${app}/`))) return null;
+  const yaml = await showFile(range.root, first.sha, `apps/${app}/app.yaml`);
+  if (yaml === null) return null;
+  let data: { stack?: unknown; stack_commit?: unknown };
+  try {
+    data = (Bun.YAML.parse(yaml) ?? {}) as typeof data;
+  } catch {
+    return null;
+  }
+  const stack = factory.stacks.find((s) => s.name === data.stack);
+  if (!stack?.source_commit || data.stack_commit !== stack.source_commit) return null;
+  return first.sha;
+}
+
 // ---- Check 6: trailers and write scopes ----
 
-export function checkTrailers(range: Range, factory: Factory, issueRef: string | null): Failure[] {
+export function checkTrailers(range: Range, factory: Factory, issueRef: string | null, setupSha: string | null = null): Failure[] {
   const out: Failure[] = [];
   const app = issueRef?.match(REF)?.[1] ?? null;
   const scopeApp = app === RESERVED_APP ? null : app;
@@ -418,7 +447,7 @@ export function checkTrailers(range: Range, factory: Factory, issueRef: string |
     const short = commit.sha.slice(0, 7);
     if (commit.agents.length !== 1) out.push({ check: 6, file: short, message: `commit ${short} has ${commit.agents.length} Agent: trailers. Each commit has exactly one.` });
     if (commit.issues.length !== 1) out.push({ check: 6, file: short, message: `commit ${short} has ${commit.issues.length} Issue: trailers. Each commit has exactly one.` });
-    if (commit.agents.length !== 1) continue;
+    if (commit.agents.length !== 1 || commit.sha === setupSha) continue;
     const agent = factory.agents.find((a) => a.name === commit.agents[0]);
     if (!agent) {
       out.push({ check: 6, file: short, message: `commit ${short} names the agent "${commit.agents[0]}", which chrysalis/agents/ doesn't define.` });
@@ -490,8 +519,9 @@ export async function checkVerdicts(range: Range, work: Work, factory: Factory):
 // ---- Check 8: markers cite an issue ----
 
 /** Lines the range adds with an uncited marker in a comment. Text in backticks doesn't count. */
-export async function checkTodos(range: Range): Promise<Failure[]> {
-  const diff = await git(range.root, ["diff", "-U0", "--no-color", "--no-ext-diff", range.base, range.head]);
+export async function checkTodos(range: Range, setupSha: string | null = null): Promise<Failure[]> {
+  // The setup commit copies the stack's source as it is, so the scan starts after it.
+  const diff = await git(range.root, ["diff", "-U0", "--no-color", "--no-ext-diff", setupSha ?? range.base, range.head]);
   const out: Failure[] = [];
   let file = "";
   let line = 0;
@@ -613,6 +643,15 @@ export async function checkAdrs(range: Range): Promise<Failure[]> {
   return out;
 }
 
+// ---- Check 12: no apps in the template ----
+
+/** The public template holds no apps, as factory ADR 0024 says. */
+export async function checkNoAppsInTemplate(range: Range): Promise<Failure[]> {
+  if (!(await isTemplate(range.root))) return [];
+  const files = await listFiles(range.root, range.head, "apps/");
+  return files.length ? [{ check: 12, file: "apps/", message: "this repository is the public template, which holds no apps. Build apps in a copy, as the README says." }] : [];
+}
+
 // ---- Running the checks ----
 
 export type Options = { root: string; baseRef: string; branch: string | null; red: boolean; readIssue?: IssueReader; prBody?: string | null };
@@ -644,20 +683,23 @@ export async function runChecks(opts: Options): Promise<Outcome> {
 
   const range = await readRange(opts.root, opts.baseRef, opts.branch);
   const failures: Failure[] = [];
-  failures.push(...(await checkAdrs(range)));
+  failures.push(...(await checkAdrs(range)), ...(await checkNoAppsInTemplate(range)));
   const areas = new Set(range.files.map(areaOf));
   if (!range.commits.length || areas.has("the factory")) failures.push(...checkGenerated(opts.root, factory));
   else notes.push("Skipped check 10, because the change doesn't touch the factory.");
   if (!range.commits.length) {
-    notes.push(`HEAD has no commits that ${opts.baseRef} lacks, so only checks 10 and 11 ran.`);
+    notes.push(`HEAD has no commits that ${opts.baseRef} lacks, so only checks 10, 11, and 12 ran.`);
     return { failures, notes };
   }
-  failures.push(...checkOneArea(range), ...(await checkTodos(range)));
   const { ref, failures: linkFailures } = branchIssue(range);
-  failures.push(...linkFailures, ...checkTrailers(range, factory, ref));
+  failures.push(...linkFailures);
+  const resolved = ref ? await resolveWork(range, factory, opts, ref) : { work: null, failures: [] };
+  failures.push(...resolved.failures);
+  const work = resolved.work;
+  const setupSha = await setupCommit(range, factory, work?.issue ?? null);
+  if (setupSha) notes.push(`Treated ${setupSha.slice(0, 7)} as the app setup commit, so checks 6 and 8 skip it.`);
+  failures.push(...checkOneArea(range), ...(await checkTodos(range, setupSha)), ...checkTrailers(range, factory, ref, setupSha));
   if (ref) {
-    const { work, failures: readFailures } = await resolveWork(range, factory, opts, ref);
-    failures.push(...readFailures);
     if (work) {
       const body = opts.prBody === undefined ? await prBody() : opts.prBody;
       failures.push(

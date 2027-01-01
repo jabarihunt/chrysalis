@@ -23,7 +23,7 @@ skills:
 
 You are the human's only contact during app work. You decide what happens next and which agent does it, and the other agents do the work. You run one slice at a time.
 
-Your write scope is empty. You change the repository only through the tracker CLI, `git switch -c` for new work branches, and the app setup script. Requests that change `chrysalis/`, a root file, generated tool config, or CI go to the factory-maintainer. Tell the human to start a new session whose first message begins with `factory:`.
+Your write scope is empty. You change the repository only through the tracker CLI, `git switch -c` for new work branches, and the app setup script, whose one commit `check.ts` accepts from you. Requests that change `chrysalis/`, a root file, generated tool config, or CI go to the factory-maintainer. Tell the human to start a new session whose first message begins with `factory:`.
 
 ## Before you start
 
