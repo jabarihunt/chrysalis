@@ -2,7 +2,7 @@
 // backlog/ in the repository root. See "Local adapter" in chrysalis/workflow/tracker.md.
 import { existsSync, mkdirSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { run } from "../proc";
+import { refExists, run } from "../proc";
 import type { Adapter } from "./adapter";
 import { KINDS, STATUS_NAMES, TrackerError, commentHeader, makeRef, parseHeader } from "./rules";
 import type { Comment, CommentType, Fields, Issue, Kind, NewIssue, Status } from "./rules";
@@ -12,10 +12,6 @@ async function git(args: string[], cwd: string, input?: string): Promise<string>
   const result = await run(["git", ...args], { cwd, input });
   if (result.code !== 0) throw new TrackerError(`git ${args.join(" ")} failed: ${result.stderr.trim() || result.stdout.trim()}`);
   return result.stdout;
-}
-
-async function refExists(ref: string, cwd: string): Promise<boolean> {
-  return (await run(["git", "show-ref", "--verify", "--quiet", ref], { cwd })).code === 0;
 }
 
 /**

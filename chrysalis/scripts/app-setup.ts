@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { loadFactory } from "./lib/factory";
-import { run } from "./lib/proc";
+import { refExists, run } from "./lib/proc";
 import { globToRegExp } from "./lib/scopes";
 import { TEMPLATE_REPO, isTemplate } from "./lib/template";
 import { RESERVED_APP, checkAppName } from "./lib/tracker/rules";
@@ -189,7 +189,7 @@ export async function preflight(opts: Options): Promise<Profile> {
     throw new SetupError("The working tree has uncommitted changes. Commit or remove them, so the setup commit holds only the app.");
   }
   const branch = `${opts.app}/setup`;
-  const exists = (await run(["git", "show-ref", "--verify", "--quiet", `refs/heads/${branch}`], { cwd: opts.root })).code === 0;
+  const exists = await refExists(`refs/heads/${branch}`, opts.root);
   if (exists && !opts.issue) throw new SetupError(`The branch ${branch} already exists. Rerun with --issue <ref> to reuse the setup issue an earlier run created.`);
   return profile;
 }
@@ -208,7 +208,7 @@ export async function setupApp(opts: Options): Promise<Result> {
     }
     applyCopyChanges(profile.source, src);
 
-    const exists = (await run(["git", "show-ref", "--verify", "--quiet", `refs/heads/${branch}`], { cwd: root })).code === 0;
+    const exists = await refExists(`refs/heads/${branch}`, root);
     await git(exists ? ["switch", "--quiet", branch] : ["switch", "--quiet", "-c", branch], root);
     const dest = join(root, "apps", app);
     cpSync(src, dest, { recursive: true, verbatimSymlinks: true });
