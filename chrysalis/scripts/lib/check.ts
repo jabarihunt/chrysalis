@@ -50,7 +50,9 @@ const CRITERION_HEADING = /^###\s+(AC-\d+)\b/gm;
 // Spelled in parts, so this file's own added lines don't trip check 8.
 const MARKER = "TO" + "DO";
 // A marker counts when a comment opener comes before it on the line: //, #, /*, *, <!--, or --.
-const COMMENT_MARKER = new RegExp(`(?:^|\\s)(?:\\/\\/+|#+|\\/\\*+|\\*|<!--|--)\\s*(?:\\S.*?\\s)?${MARKER}\\b(?!\\([a-z0-9]+(?:-[a-z0-9]+)*#[1-9][0-9]*\\))`);
+// //, /*, and <!-- may follow any character except the colon of a URL such as https://. #, *, and --
+// must start the line or follow whitespace, so a#b, a*b, and --flag don't count as comments.
+const COMMENT_MARKER = new RegExp(`(?:(?:^|[^:/])(?:\\/\\/+|\\/\\*+|<!--)|(?:^|\\s)(?:#+|\\*|--))\\s*(?:\\S.*?\\s)?${MARKER}\\b(?!\\([a-z0-9]+(?:-[a-z0-9]+)*#[1-9][0-9]*\\))`);
 
 // ---- git ----
 

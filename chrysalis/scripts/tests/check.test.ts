@@ -374,18 +374,18 @@ describe("check 8: markers cite an issue", () => {
     expect(await checkTodos(await range(root))).toEqual([]);
   });
 
-  test("passes the marker as a string value or a word in code", async () => {
+  test("passes the marker as a string value, a word in code, or part of a URL", async () => {
     const root = await factoryRepo();
     await branch(root, "factory/7-x");
-    write(root, "chrysalis/new.ts", `const state = "${MARK}";\nif (task.${MARK}) run();\n`);
+    write(root, "chrysalis/new.ts", `const state = "${MARK}";\nif (task.${MARK}) run();\nconst url = "https://example.com/${MARK}";\nrun --flag-${MARK};\n`);
     await commit(root, "New", "factory-maintainer", "factory#7");
     expect(await checkTodos(await range(root))).toEqual([]);
   });
 
-  test("fails an uncited marker in each comment style, and one next to a cited marker", async () => {
+  test("fails an uncited marker in each comment style, with or without a space before the opener, and one next to a cited marker", async () => {
     const root = await factoryRepo();
     await branch(root, "factory/7-x");
-    const lines = [`x(); // ${MARK}: a`, `# ${MARK} b`, `/* ${MARK} c */`, ` * later ${MARK} d`, `<!-- ${MARK} e -->`, `-- ${MARK} f`, `// ${MARK}(factory#7) and ${MARK} g`];
+    const lines = [`x(); // ${MARK}: a`, `# ${MARK} b`, `/* ${MARK} c */`, ` * later ${MARK} d`, `<!-- ${MARK} e -->`, `-- ${MARK} f`, `// ${MARK}(factory#7) and ${MARK} g`, `call();// ${MARK}: h`, `x;/* ${MARK} i */`, `<p>a</p><!-- ${MARK} j -->`];
     write(root, "chrysalis/new.txt", lines.join("\n") + "\n");
     await commit(root, "New", "factory-maintainer", "factory#7");
     expect((await checkTodos(await range(root))).map((f) => f.file)).toEqual(lines.map((_, i) => `chrysalis/new.txt:${i + 1}`));
