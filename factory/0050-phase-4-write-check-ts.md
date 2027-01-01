@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 4: Write check.ts"
-status: implementing
+status: ready-for-pr
 parent: none
 spec: none
 spec_sha: none
