@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 4: Add CI and make it a required status check"
-status: approved
+status: implementing
 parent: none
 spec: none
 spec_sha: none
