@@ -37,3 +37,15 @@ The factory-maintainer asked five questions before writing check.ts. The human c
 ### decision from factory-maintainer at 2026-12-31T21:07:34Z
 
 The factory-maintainer asked how a small change with criteria names its acceptance tests, since it has no slice ID and check 5 matches tests by name. It recommended the issue reference, as bugs use, such as `[todo#14 AC-02]`. The human chose that option. The pipeline's small-change step 3 and the test agent's RED steps change to match.
+
+### report from factory-maintainer at 2027-01-01T03:02:56Z
+
+Fixed the five findings in the code review block of 2027-01-01T02:33:58Z on https://github.com/jabarihunt/chrysalis/pull/22#issuecomment-8271224870, in commit 178bc87.
+
+1. Check 7 fails a pass whose commit isn't in HEAD's history. Checks 2 and 4 do the same for the spec and RED commits.
+2. Failures name the issue by its reference, never by a GitHub issue URL.
+3. Check 11 covers ADRs accepted on master's tip as well as at the split point.
+4. The ADR-rename-fix trailer covers only the commit that carries it.
+5. Check 8 counts the marker only after a comment opener.
+
+Six new tests cover them. bun test chrysalis/scripts passes 269 tests, the typecheck passes, and check.ts passes. The code review gate runs again on the new head.
