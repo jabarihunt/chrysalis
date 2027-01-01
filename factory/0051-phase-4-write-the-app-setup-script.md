@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 4: Write the app setup script"
-status: approved
+status: implementing
 parent: none
 spec: none
 spec_sha: none
