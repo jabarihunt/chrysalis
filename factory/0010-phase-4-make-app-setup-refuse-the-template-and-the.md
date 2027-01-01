@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 4: Make app setup refuse the template and the name factory"
-status: approved
+status: done
 parent: none
 spec: none
 spec_sha: none
