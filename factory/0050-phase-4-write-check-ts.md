@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Phase 4: Write check.ts"
-status: ready-to-merge
+status: done
 parent: none
 spec: none
 spec_sha: none
