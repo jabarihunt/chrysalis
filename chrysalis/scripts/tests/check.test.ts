@@ -330,6 +330,30 @@ describe("check 7: gate verdicts", () => {
     expect(none.map((f) => f.message)).toEqual(["todo#7 has no red-review verdict.", "todo#7 has no security verdict.", "todo#7 has no test verdict."]);
   });
 
+  test("fails a pass on a commit outside HEAD's history, even when the gate's inputs match", async () => {
+    const { root, slice, redSha } = await sliceRepo();
+    const impl = await commit(root, "Implement", "backend", "todo#7");
+    await sh(["git", "switch", "--quiet", "-c", "todo/due-01-other", redSha], root);
+    write(root, "apps/todo/README.md", "Elsewhere\n");
+    const elsewhere = await commit(root, "Elsewhere", "documentation", "todo#7");
+    await sh(["git", "switch", "--quiet", "todo/due-01"], root);
+    const comments = [verdict("red-review", "pass", elsewhere), verdict("security", "pass", impl), verdict("test", "pass", impl)];
+    const failures = await checkVerdicts(await range(root), work(root, { ...slice, comments }), loadFactory(root));
+    expect(failures).toEqual([{ check: 7, file: "todo#7", message: expect.stringContaining("isn't in HEAD's history") }]);
+  });
+
+  test("names the issue by its reference, never by a GitHub tracker's URL", async () => {
+    const { root, slice } = await sliceRepo();
+    const url = "https://github.com/acme/app/issues/7";
+    const failures = [
+      ...(await checkVerdicts(await range(root), work(root, { ...slice, location: url }), loadFactory(root))),
+      ...(await checkFrozenTests(await range(root), work(root, { ...slice, location: url, red_sha: null }))),
+    ];
+    expect(failures.length).toBe(4);
+    expect(failures.map(formatFailure).join("\n")).not.toContain("github.com");
+    expect(failures.every((f) => f.file === "todo#7")).toBe(true);
+  });
+
   test("factory issues and docs issues need no earlier gate", async () => {
     const root = await factoryRepo();
     await branch(root, "factory/7-x");
@@ -348,6 +372,23 @@ describe("check 8: markers cite an issue", () => {
     write(root, "chrysalis/new.ts", `// ${MARK}(factory#7): later\nconst s = "every \`${MARK}\` comment";\n`);
     await commit(root, "New", "factory-maintainer", "factory#7");
     expect(await checkTodos(await range(root))).toEqual([]);
+  });
+
+  test("passes the marker as a string value or a word in code", async () => {
+    const root = await factoryRepo();
+    await branch(root, "factory/7-x");
+    write(root, "chrysalis/new.ts", `const state = "${MARK}";\nif (task.${MARK}) run();\n`);
+    await commit(root, "New", "factory-maintainer", "factory#7");
+    expect(await checkTodos(await range(root))).toEqual([]);
+  });
+
+  test("fails an uncited marker in each comment style, and one next to a cited marker", async () => {
+    const root = await factoryRepo();
+    await branch(root, "factory/7-x");
+    const lines = [`x(); // ${MARK}: a`, `# ${MARK} b`, `/* ${MARK} c */`, ` * later ${MARK} d`, `<!-- ${MARK} e -->`, `-- ${MARK} f`, `// ${MARK}(factory#7) and ${MARK} g`];
+    write(root, "chrysalis/new.txt", lines.join("\n") + "\n");
+    await commit(root, "New", "factory-maintainer", "factory#7");
+    expect((await checkTodos(await range(root))).map((f) => f.file)).toEqual(lines.map((_, i) => `chrysalis/new.txt:${i + 1}`));
   });
 
   test("fails an added marker without an issue, with its line number", async () => {
@@ -416,12 +457,38 @@ describe("check 11: accepted ADRs", () => {
     expect(messages).toEqual([
       expect.stringContaining("0003-bad.md: status"),
       expect.stringContaining("notes.md: ADR files are named"),
-      expect.stringContaining("0001-first.md: the ADR was accepted on master, so it can't go back"),
-      expect.stringContaining("0001-first.md: the ADR changed after it was accepted"),
+      expect.stringContaining("0001-first.md: the ADR was accepted where this branch split from master, so it can't go back"),
+      expect.stringContaining("changes the ADR after it was accepted, without the trailer"),
     ]);
     rmSync(join(root, ADR_DIR, "0001-first.md"));
     await commit(root, "Delete", "factory-maintainer", "factory#7");
     expect((await checkAdrs(await range(root))).some((f) => f.message.includes("never deleted"))).toBe(true);
+  });
+
+  test("the trailer covers only its own commit, so a later edit without it fails", async () => {
+    const root = await factoryRepo();
+    await branch(root, "factory/7-x");
+    const path = join(root, ADR_DIR, "0001-first.md");
+    write(root, `${ADR_DIR}/0001-first.md`, readFileSync(path, "utf8").replace("old/path", "new/path"));
+    await commit(root, "Rename", "factory-maintainer", "factory#7", [`${RENAME_FIX_TRAILER}: 0001`]);
+    write(root, `${ADR_DIR}/0001-first.md`, readFileSync(path, "utf8") + "\nA new paragraph.\n");
+    const edit = (await commit(root, "Edit", "factory-maintainer", "factory#7")).slice(0, 7);
+    expect((await checkAdrs(await range(root))).map((f) => f.message)).toEqual([expect.stringContaining(`commit ${edit} changes the ADR`)]);
+  });
+
+  test("covers an ADR that master accepted after the branch split", async () => {
+    const root = await factoryRepo();
+    await branch(root, "factory/7-x");
+    write(root, "chrysalis/notes.md", "x\n");
+    await commit(root, "Work", "factory-maintainer", "factory#7");
+    await sh(["git", "switch", "--quiet", "master"], root);
+    write(root, `${ADR_DIR}/0002-second.md`, "---\nstatus: accepted\ndate: 2026-12-31\n---\n\n# 0002. Second\n\nThe decision.\n");
+    await commit(root, "Accept 0002", "factory-maintainer", "factory#2");
+    await sh(["git", "switch", "--quiet", "factory/7-x"], root);
+    expect(await checkAdrs(await range(root))).toEqual([]);
+    write(root, `${ADR_DIR}/0002-second.md`, "---\nstatus: accepted\ndate: 2026-12-31\n---\n\n# 0002. Second\n\nAnother decision.\n");
+    await commit(root, "Stale copy", "factory-maintainer", "factory#7");
+    expect((await checkAdrs(await range(root))).map(formatFailure)).toEqual([expect.stringContaining("0002-second.md: HEAD's copy differs from the one master accepted")]);
   });
 
   test("the trailer covers only the ADR it names", async () => {

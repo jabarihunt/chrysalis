@@ -49,8 +49,8 @@ const REF = /^([a-z0-9]+(?:-[a-z0-9]+)*)#([1-9][0-9]*)$/;
 const CRITERION_HEADING = /^###\s+(AC-\d+)\b/gm;
 // Spelled in parts, so this file's own added lines don't trip check 8.
 const MARKER = "TO" + "DO";
-const MARKER_WORD = new RegExp(`\\b${MARKER}\\b`, "g");
-const CITED_MARKER = new RegExp(`\\b${MARKER}\\([a-z0-9]+(?:-[a-z0-9]+)*#[1-9][0-9]*\\)`, "g");
+// A marker counts when a comment opener comes before it on the line: //, #, /*, *, <!--, or --.
+const COMMENT_MARKER = new RegExp(`(?:^|\\s)(?:\\/\\/+|#+|\\/\\*+|\\*|<!--|--)\\s*(?:\\S.*?\\s)?${MARKER}\\b(?!\\([a-z0-9]+(?:-[a-z0-9]+)*#[1-9][0-9]*\\))`);
 
 // ---- git ----
 
@@ -67,6 +67,11 @@ async function gitOk(root: string, args: string[]): Promise<boolean> {
 async function revParse(root: string, ref: string): Promise<string | null> {
   const result = await run(["git", "rev-parse", "--verify", "--quiet", `${ref}^{commit}`], { cwd: root });
   return result.code === 0 ? result.stdout.trim() : null;
+}
+
+/** Whether a commit is in HEAD's history, so a pass or an approval on it can cover HEAD. */
+async function isAncestor(root: string, commit: string, head: string): Promise<boolean> {
+  return gitOk(root, ["merge-base", "--is-ancestor", commit, head]);
 }
 
 /** A file's text at a commit, or null when it doesn't exist there. */
@@ -90,7 +95,7 @@ async function changedFiles(root: string, from: string, to: string): Promise<str
 
 export type Commit = { sha: string; merge: boolean; agents: string[]; issues: string[]; renameFixes: string[]; files: string[] };
 
-export type Range = { root: string; baseRef: string; base: string; head: string; branch: string | null; commits: Commit[]; files: string[] };
+export type Range = { root: string; baseRef: string; base: string; baseTip: string; head: string; branch: string | null; commits: Commit[]; files: string[] };
 
 function trailerValues(text: string): string[] {
   return text
@@ -116,7 +121,7 @@ export async function readRange(root: string, baseRef: string, branch: string | 
     const files = merge ? [] : (await git(root, ["diff-tree", "-r", "-z", "--no-commit-id", "--name-only", "--no-renames", "--root", sha])).split("\0").filter(Boolean);
     commits.push({ sha, merge, agents: trailerValues(agent), issues: trailerValues(issue), renameFixes: trailerValues(fixes), files });
   }
-  return { root, baseRef, base, head, branch, commits, files: await changedFiles(root, base, head) };
+  return { root, baseRef, base, baseTip, head, branch, commits, files: await changedFiles(root, base, head) };
 }
 
 // ---- Issues ----
@@ -238,7 +243,7 @@ export async function checkLinks(range: Range, work: Work, body: string | null):
     if (issue.branch && issue.branch !== branch) out.push({ check: 1, file: branch, message: `${issue.ref} links the branch ${issue.branch}, not this one.` });
   }
   if (issue.kind === "slice") {
-    if (!issue.spec) out.push({ check: 1, file: issue.location, message: `${issue.ref} is a slice and links no spec path.` });
+    if (!issue.spec) out.push({ check: 1, file: issue.ref, message: `${issue.ref} is a slice and links no spec path.` });
     else if ((await showFile(range.root, range.head, issue.spec)) === null) out.push({ check: 1, file: issue.spec, message: `${issue.ref} links this spec, but HEAD has no such file.` });
   }
   if (body !== null) {
@@ -258,6 +263,7 @@ export async function checkFrozenSpec(range: Range, work: Work): Promise<Failure
   if (issue.kind !== "slice" || !issue.spec) return [];
   if (!issue.spec_sha) return [{ check: 2, file: issue.spec, message: `${issue.ref} has no spec_sha, so the spec has no approved commit.` }];
   if (!(await revParse(range.root, issue.spec_sha))) return [{ check: 2, file: issue.spec, message: `the approved commit ${issue.spec_sha} isn't in this repository.` }];
+  if (!(await isAncestor(range.root, issue.spec_sha, range.head))) return [{ check: 2, file: issue.spec, message: `the approved commit ${issue.spec_sha.slice(0, 7)} isn't in HEAD's history.` }];
   if (await gitOk(range.root, ["diff", "--quiet", issue.spec_sha, range.head, "--", issue.spec])) return [];
   return [{ check: 2, file: issue.spec, message: `the spec changed after its approved commit ${issue.spec_sha}. A change needs a new spec check and approval.` }];
 }
@@ -273,10 +279,10 @@ export type Criteria = { prefix: string; ids: string[] | null; file: string };
 /** The test name prefix and criterion IDs. ids is null for a bug, whose one test may name any criterion. */
 export async function readCriteria(range: Range, commit: string, work: Work): Promise<Criteria | Failure> {
   const { issue } = work;
-  if (issue.kind === "bug") return { prefix: issue.ref, ids: null, file: issue.location };
-  if (issue.kind === "small-change") return { prefix: issue.ref, ids: bodyCriteria(issue.body), file: issue.location };
+  if (issue.kind === "bug") return { prefix: issue.ref, ids: null, file: issue.ref };
+  if (issue.kind === "small-change") return { prefix: issue.ref, ids: bodyCriteria(issue.body), file: issue.ref };
   const text = issue.spec ? await showFile(range.root, commit, issue.spec) : null;
-  if (text === null) return { check: 5, file: issue.spec ?? issue.location, message: "the spec can't be read, so its criteria can't be matched to tests." };
+  if (text === null) return { check: 5, file: issue.spec ?? issue.ref, message: "the spec can't be read, so its criteria can't be matched to tests." };
   const id = text.match(/^---\n[\s\S]*?^id:\s*(\S+)\s*$/m)?.[1];
   if (!id) return { check: 5, file: issue.spec!, message: "the spec's frontmatter has no id, the slice ID that starts each test name." };
   return { prefix: id, ids: bodyCriteria(text), file: issue.spec! };
@@ -351,7 +357,7 @@ function shellQuote(text: string): string {
 export async function checkRed(range: Range, work: Work): Promise<Failure[]> {
   const out: Failure[] = [];
   const { issue, stack, testGlob } = work;
-  if (!needsRed(issue)) return [{ check: 3, file: issue.location, message: `${issue.ref} is a ${issue.kind} issue without criteria, so it has no RED commit.` }];
+  if (!needsRed(issue)) return [{ check: 3, file: issue.ref, message: `${issue.ref} is a ${issue.kind} issue without criteria, so it has no RED commit.` }];
   if (!stack || !testGlob) return [{ check: 3, file: `apps/${issue.app}/app.yaml`, message: "the app's stack profile can't be read, or sets no test.files." }];
   const isTest = matches(testGlob);
   const files = (await git(range.root, ["diff-tree", "-r", "-z", "--no-commit-id", "--name-only", "--no-renames", "--root", range.head])).split("\0").filter(Boolean);
@@ -389,8 +395,9 @@ export async function checkRed(range: Range, work: Work): Promise<Failure[]> {
 export async function checkFrozenTests(range: Range, work: Work): Promise<Failure[]> {
   const { issue, testGlob } = work;
   if (!needsRed(issue) || !testGlob) return [];
-  if (!issue.red_sha) return [{ check: 4, file: issue.location, message: `${issue.ref} has no red_sha. The TPM records it when the RED review passes.` }];
-  if (!(await revParse(range.root, issue.red_sha))) return [{ check: 4, file: issue.location, message: `the RED commit ${issue.red_sha} isn't in this repository.` }];
+  if (!issue.red_sha) return [{ check: 4, file: issue.ref, message: `${issue.ref} has no red_sha. The TPM records it when the RED review passes.` }];
+  if (!(await revParse(range.root, issue.red_sha))) return [{ check: 4, file: issue.ref, message: `the RED commit ${issue.red_sha} isn't in this repository.` }];
+  if (!(await isAncestor(range.root, issue.red_sha, range.head))) return [{ check: 4, file: issue.ref, message: `the RED commit ${issue.red_sha.slice(0, 7)} isn't in HEAD's history.` }];
   const isTest = matches(testGlob);
   return (await changedFiles(range.root, issue.red_sha, range.head))
     .filter(isTest)
@@ -456,15 +463,19 @@ export async function checkVerdicts(range: Range, work: Work, factory: Factory):
     });
     const latest = verdicts[verdicts.length - 1];
     if (!latest) {
-      out.push({ check: 7, file: issue.location, message: `${issue.ref} has no ${gate} verdict.` });
+      out.push({ check: 7, file: issue.ref, message: `${issue.ref} has no ${gate} verdict.` });
       continue;
     }
     if (latest.verdict !== "pass") {
-      out.push({ check: 7, file: issue.location, message: `the latest ${gate} verdict is a block, on ${latest.commit}.` });
+      out.push({ check: 7, file: issue.ref, message: `the latest ${gate} verdict is a block, on ${latest.commit}.` });
       continue;
     }
     if (!(await revParse(range.root, latest.commit))) {
-      out.push({ check: 7, file: issue.location, message: `the ${gate} pass names ${latest.commit}, which isn't in this repository.` });
+      out.push({ check: 7, file: issue.ref, message: `the ${gate} pass names ${latest.commit}, which isn't in this repository.` });
+      continue;
+    }
+    if (!(await isAncestor(range.root, latest.commit, range.head))) {
+      out.push({ check: 7, file: issue.ref, message: `the ${gate} pass names ${latest.commit.slice(0, 7)}, which isn't in HEAD's history, so it never covered this branch.` });
       continue;
     }
     const isInput = gateInputs(gate, work, factory);
@@ -476,7 +487,7 @@ export async function checkVerdicts(range: Range, work: Work, factory: Factory):
 
 // ---- Check 8: markers cite an issue ----
 
-/** Lines the range adds that hold an uncited marker. Text in backticks doesn't count. */
+/** Lines the range adds with an uncited marker in a comment. Text in backticks doesn't count. */
 export async function checkTodos(range: Range): Promise<Failure[]> {
   const diff = await git(range.root, ["diff", "-U0", "--no-color", "--no-ext-diff", range.base, range.head]);
   const out: Failure[] = [];
@@ -494,9 +505,7 @@ export async function checkTodos(range: Range): Promise<Failure[]> {
     }
     if (!text.startsWith("+") || !file) continue;
     const code = text.slice(1).replace(/`[^`]*`/g, "");
-    const all = code.match(MARKER_WORD)?.length ?? 0;
-    const cited = code.match(CITED_MARKER)?.length ?? 0;
-    if (all > cited) out.push({ check: 8, file: `${file}:${line}`, message: `this line adds a ${MARKER} that cites no issue. Write it as ${MARKER}(<app>#<n>).` });
+    if (COMMENT_MARKER.test(code)) out.push({ check: 8, file: `${file}:${line}`, message: `this line adds a ${MARKER} that cites no issue. Write it as ${MARKER}(<app>#<n>).` });
     line++;
   }
   return out;
@@ -537,15 +546,17 @@ function withoutStatus(text: string): string {
 }
 
 /**
- * Accepted ADRs keep their text as the base branch has it. Only the status line may change, from
- * accepted to "superseded by NNNN", unless a commit that changes the file carries an ADR-rename-fix
- * trailer with its number. Every ADR at HEAD is named NNNN-<slug>.md and has a valid status.
+ * Accepted ADRs keep their text. The check covers every ADR that the base branch's tip, or the commit
+ * the branch split from, has as accepted or superseded. Each commit on the branch may change only
+ * such an ADR's status line, from accepted to "superseded by NNNN", unless that commit carries an
+ * ADR-rename-fix trailer with the ADR's number. The branch's own commits are what a merge applies, so
+ * an ADR the base branch changed after the split fails only when the branch changes it too. Every
+ * ADR at HEAD is named NNNN-<slug>.md and has a valid status.
  */
 export async function checkAdrs(range: Range): Promise<Failure[]> {
   const out: Failure[] = [];
   const headFiles = await listFiles(range.root, range.head, `${ADR_DIR}/`);
-  const names = headFiles.map((path) => posix.basename(path));
-  const numbers = new Set(names.map((n) => n.slice(0, 4)));
+  const numbers = new Set(headFiles.map((path) => posix.basename(path).slice(0, 4)));
   const statusProblem = (name: string, status: string) => {
     const superseded = status.match(/^superseded by (\d{4})$/);
     if (status === "proposed" || status === "accepted") return null;
@@ -561,31 +572,41 @@ export async function checkAdrs(range: Range): Promise<Failure[]> {
     const problem = statusProblem(name, adrStatus((await showFile(range.root, range.head, path)) ?? ""));
     if (problem) out.push({ check: 11, file: path, message: problem });
   }
-  for (const path of await listFiles(range.root, range.base, `${ADR_DIR}/`)) {
+
+  const frozen = (text: string | null) => text !== null && (adrStatus(text) === "accepted" || adrStatus(text).startsWith("superseded by"));
+  const paths = new Set([...(await listFiles(range.root, range.base, `${ADR_DIR}/`)), ...(await listFiles(range.root, range.baseTip, `${ADR_DIR}/`))]);
+  for (const path of [...paths].sort()) {
     const name = posix.basename(path);
     if (!ADR_FILE.test(name)) continue;
-    const before = (await showFile(range.root, range.base, path))!;
-    const was = adrStatus(before);
-    if (was !== "accepted" && !was.startsWith("superseded by")) continue;
+    const atSplit = await showFile(range.root, range.base, path);
+    const atTip = await showFile(range.root, range.baseTip, path);
+    if (!frozen(atSplit) && !frozen(atTip)) continue;
     const after = await showFile(range.root, range.head, path);
+    // The text the branch started from. An ADR the base branch added after the split has none, so HEAD
+    // must match the tip's copy, or leave the file out and let the merge bring it in.
+    const before = frozen(atSplit) ? atSplit! : atTip!;
+    const where = frozen(atSplit) ? `where this branch split from ${range.baseRef}` : `on ${range.baseRef}`;
+    const was = adrStatus(before);
     if (after === null) {
-      out.push({ check: 11, file: path, message: `the ADR was ${was} on ${range.baseRef}, and ADRs are never deleted. Restore it.` });
+      if (frozen(atSplit)) out.push({ check: 11, file: path, message: `the ADR was ${was} ${where}, and ADRs are never deleted. Restore it.` });
       continue;
     }
     const now = adrStatus(after);
-    if (was.startsWith("superseded by") && now !== was) out.push({ check: 11, file: path, message: `the status was "${was}" on ${range.baseRef}, and a superseded ADR's status doesn't change.` });
-    if (was === "accepted" && now !== "accepted" && !now.startsWith("superseded by")) out.push({ check: 11, file: path, message: `the ADR was accepted on ${range.baseRef}, so it can't go back to "${now}". Write a new ADR instead.` });
-    if (withoutStatus(before) === withoutStatus(after)) continue;
+    if (was.startsWith("superseded by") && now !== was) out.push({ check: 11, file: path, message: `the status was "${was}" ${where}, and a superseded ADR's status doesn't change.` });
+    if (was === "accepted" && now !== "accepted" && !now.startsWith("superseded by")) out.push({ check: 11, file: path, message: `the ADR was accepted ${where}, so it can't go back to "${now}". Write a new ADR instead.` });
     const number = name.slice(0, 4);
-    const fixed = range.commits.some((c) => c.renameFixes.includes(number) && c.files.includes(path));
-    if (fixed) continue;
-    out.push({
-      check: 11,
-      file: path,
-      message:
-        `the ADR changed after it was accepted. Restore it with git restore --source=${range.baseRef} -- ${path}, and write a new ADR when the change alters its decision. ` +
-        `For a path or name fixed after a rename, put the trailer "${RENAME_FIX_TRAILER}: ${number}" on the commit that changes it.`,
-    });
+    const fix = `Restore it with git restore --source=${range.baseRef} -- ${path}, and write a new ADR when the change alters its decision. For a path or name fixed after a rename, put the trailer "${RENAME_FIX_TRAILER}: ${number}" on the commit that changes it, and change nothing else in that commit.`;
+    if (!frozen(atSplit)) {
+      if (withoutStatus(after) !== withoutStatus(before)) out.push({ check: 11, file: path, message: `HEAD's copy differs from the one ${range.baseRef} accepted. ${fix}` });
+      continue;
+    }
+    for (const commit of range.commits) {
+      if (commit.merge || !commit.files.includes(path) || commit.renameFixes.includes(number)) continue;
+      const parent = await showFile(range.root, `${commit.sha}^`, path);
+      const mine = await showFile(range.root, commit.sha, path);
+      if (parent !== null && mine !== null && withoutStatus(parent) === withoutStatus(mine)) continue;
+      out.push({ check: 11, file: path, message: `commit ${commit.sha.slice(0, 7)} changes the ADR after it was accepted, without the trailer "${RENAME_FIX_TRAILER}: ${number}". ${fix}` });
+    }
   }
   return out;
 }
