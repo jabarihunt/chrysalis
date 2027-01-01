@@ -48,6 +48,8 @@ export type StackProfile = {
   test_files: string | null;
   /** The command check.ts --red runs on the RED commit's test files. It prints the runner's JSON report. */
   red_command: string | null;
+  /** The profile's source.commit: the commit of the stack's source that app setup copies. */
+  source_commit: string | null;
 };
 
 export type Factory = {
@@ -262,6 +264,7 @@ function readStacks(root: string, problems: string[]): StackProfile[] {
       working_directory: workdir,
       test_files: text(test.files),
       red_command: text(test.red_command),
+      source_commit: isObject(data.source) ? text(data.source.commit) : null,
     });
   }
   return stacks;

@@ -2,7 +2,7 @@
 
 Chrysalis is an agentic software factory. You make a request to a TPM agent. The TPM breaks it into slices and runs each slice through spec, implementation, and gate agents. Every slice gets a spec and failing tests before any feature code is written. You approve the scope and the acceptance criteria, and you merge the pull requests that the TPM opens.
 
-Chrysalis is a draft. Phase 1 wrote the workflow and templates, phase 2 wrote the agent files and model classes, and phase 3 built the tracker CLI and every skill, with security-review as a stub. Phase 4 now has the JabStack stack profile, the tool generator, and the check script. The app setup script, CI, and evals come next, tracked as factory issues in the local tracker.
+Chrysalis is a draft. Phase 1 wrote the workflow and templates, phase 2 wrote the agent files and model classes, and phase 3 built the tracker CLI and every skill, with security-review as a stub. Phase 4 now has the JabStack stack profile, the tool generator, the check script, and the app setup script. CI and evals come next, tracked as factory issues in the local tracker.
 
 ## Requirements
 
