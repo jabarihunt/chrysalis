@@ -27,4 +27,4 @@ Same family as the reviewed work: <yes or no, with the reviewed work's model fro
 - Pull request body: <cites the issue and, for a slice, the spec path, or what it's missing>
 - Commit trailers and write scopes: <every commit passes, or each commit that doesn't and why>
 - Earlier gates: <each earlier gate, its verdict, and the commit its pass covers>
-- check.ts: <passed, each failing check, or "not built yet" until check.ts exists>
+- check.ts: <passed, or each failing line it printed>

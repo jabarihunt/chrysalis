@@ -103,23 +103,22 @@ The agent also confirms that:
 - every earlier gate has a valid pass for the current commit,
 - `chrysalis/scripts/check.ts` passes.
 
-Until `check.ts` exists, the agent writes "check.ts: not built yet" under the verdict's Checks and doesn't block on it. TODO(factory#50): Remove this exception once `check.ts` exists.
-
 The agent blocks on any spec-axis finding, a missing link, a write-scope violation, or a breach of a documented standard. It reports code smells without blocking.
 
 Every factory pull request goes through this gate, and the factory-maintainer is the fix owner for its findings. The human may waive the gate for one factory pull request. The factory-maintainer then records the waiver as a `decision` comment on the issue, in the human's words, before setting `ready-to-merge`. [Factory ADR 0028](../docs/adr/0028-factory-pull-requests-go-through-code-review.md) explains why. For a change to the command hook, a route to a denied command blocks only when agents write it in ordinary work. A route that only an agent trying to get around the rules would take is a note, as [factory ADR 0035](../docs/adr/0035-the-command-hook-guards-against-mistakes-not-evasion.md) says.
 
 ## Automated checks
 
-`chrysalis/scripts/check.ts` runs these checks. Phase 4 of the factory plan builds the script.
+`bun chrysalis/scripts/check.ts` runs these checks on the commits in `master...HEAD`, or `origin/master...HEAD` in CI, and `--base <ref>` names another base. It prints one line per failure, naming the check and the file, and exits with code 1 on any failure. It reads the branch's issue from the app's tracker. For the local tracker, it reads the `backlog` branch, then `origin/backlog`, so the TPM, and the factory-maintainer for factory work, push `backlog` before `pr-open`.
 
-1. The branch or pull request cites an issue, and slice work cites a spec path.
+1. The branch's commits cite one issue, the branch name matches it, and slice work links a spec path that exists. In CI, the pull request body has the `Issue:` line, and for a slice the `Spec:` line.
 2. The spec is unchanged since the approved commit SHA.
 3. With `--red`, every acceptance test fails on an assertion, and the RED commit changes only acceptance test files.
 4. The acceptance tests are unchanged since the RED commit SHA.
-5. Every criterion ID in the spec has exactly one test.
-6. Every commit has `Agent:` and `Issue:` trailers, and each commit's files are inside that agent's write scope.
-7. Each gate's latest verdict is a pass that is still valid for the current commit. The code review gate's latest verdict is the one on the pull request.
-8. Every `TODO` comment cites an issue.
+5. Every criterion ID in the spec has exactly one test. A slice's tests start with `[<slice id> <criterion id>]`, and a small change's and a bug's with `[<issue reference> <criterion id>]`. A bug has exactly one test.
+6. Every commit has one `Agent:` and one `Issue:` trailer, and each commit's files are inside that agent's write scope for the app its issue names. An agent with an empty write scope commits no files. Merge commits are skipped, because only humans make them.
+7. The latest verdict of each earlier gate the issue's kind passes through, the RED review, security, and test, is a pass that is still valid for the current commit, by the rules in [Verdicts](#verdicts). The `chrysalis/code-review` status on the pull request carries the code review gate, so `check.ts` doesn't read it.
+8. Every line the range adds with a `TODO` comment cites an issue, as in `TODO(todo#12)`. The marker counts after a comment opener. `//`, `/*`, and `<!--` count anywhere on the line except in a URL, and `#`, `*`, and `--` count at the start of the line or after a space. Text in backticks doesn't count.
 9. A pull request changes either the factory or one app.
 10. For factory changes, the generated tool files match their sources, as `bun chrysalis/scripts/generate.ts --check` reports.
+11. No commit on the branch changes a factory ADR that `master` has as accepted or superseded, at its tip or where the branch split from it, apart from its status line, which may go from accepted to "superseded by NNNN". A commit that fixes a path or a name after a rename carries the trailer `ADR-rename-fix: NNNN`, and may change that ADR. No ADR is deleted, and the branch's copy of an ADR that `master` accepted after the split matches `master`'s. Every ADR is named `NNNN-<slug>.md` and has a valid status. [Factory ADR 0036](../docs/adr/0036-check-ts-compares-accepted-adrs-with-master.md) explains why.

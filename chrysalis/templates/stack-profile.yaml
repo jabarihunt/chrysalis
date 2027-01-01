@@ -85,3 +85,6 @@ test:
   clock: <clock control>
   repeat_option: <repeat option with count placeholder>
   title: <test title pattern>
+  # The command check.ts --red runs in the app folder. <files> becomes the RED commit's test files.
+  # It prints the runner's JSON report on standard output.
+  red_command: <command>

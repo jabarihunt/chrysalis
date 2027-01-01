@@ -44,6 +44,10 @@ export type StackProfile = {
   /** Every command string under the profile's commands, except the working directory. */
   commands: string[];
   working_directory: string | null;
+  /** The profile's test.files: the acceptance test files, as a glob from the app's folder. */
+  test_files: string | null;
+  /** The command check.ts --red runs on the RED commit's test files. It prints the runner's JSON report. */
+  red_command: string | null;
 };
 
 export type Factory = {
@@ -249,7 +253,16 @@ function readStacks(root: string, problems: string[]): StackProfile[] {
     const commands: string[] = [];
     collectCommands(data.commands, commands);
     const workdir = isObject(data.commands) && typeof data.commands.working_directory === "string" ? data.commands.working_directory : null;
-    stacks.push({ name, write_scopes: scopes, commands: [...new Set(commands)], working_directory: workdir });
+    const test = isObject(data.test) ? data.test : {};
+    const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
+    stacks.push({
+      name,
+      write_scopes: scopes,
+      commands: [...new Set(commands)],
+      working_directory: workdir,
+      test_files: text(test.files),
+      red_command: text(test.red_command),
+    });
   }
   return stacks;
 }

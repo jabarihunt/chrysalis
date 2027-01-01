@@ -127,7 +127,7 @@ In a repository with a remote, `comment --type verdict` refuses a code review ve
 - Each issue is one file at `backlog/<app>/NNNN-<slug>.md`, numbered from `0001` within each app.
 - The file has YAML frontmatter with the fields above, then the body from its template, then a `## Comments` section. Each comment is a `###` heading with the comment's header line, followed by the comment.
 - Each CLI write commits only the issue's file to `backlog`, with `Agent:` and `Issue:` trailers. If the commit fails, the CLI puts the file back as it was.
-- The CLI never pushes. The human pushes `backlog` when they want it on the remote.
+- The CLI never pushes. The TPM, and the factory-maintainer for factory work, push `backlog` with `git push origin backlog` right before `pr-open`, because `check.ts` in CI reads the issue from `origin/backlog`. The human may push it any other time.
 - The CLI creates the `backlog` branch and its worktree the first time it runs. If `origin` has a `backlog` branch, the CLI checks it out. Otherwise it creates `backlog` as an orphan branch, which holds only issue files.
 - Each repository has its own backlog. The template's backlog holds the template's own factory issues, and a copy's backlog starts empty. See [factory ADR 0024](../docs/adr/0024-public-template-and-snapshot-copies.md).
 

@@ -99,9 +99,10 @@ async function repoFacts(root: string): Promise<RepoFacts> {
   return { hasRemote: result.stdout.trim() !== "" };
 }
 
-type AppConfig = { type: "local" | "github"; repo?: string };
+export type AppConfig = { type: "local" | "github"; repo?: string };
 
-async function loadApp(root: string, app: string): Promise<AppConfig> {
+/** Reads the tracker settings from apps/<app>/app.yaml. check.ts uses it to read an app's issues. */
+export async function loadApp(root: string, app: string): Promise<AppConfig> {
   if (app === RESERVED_APP) {
     if (existsSync(join(root, "apps", RESERVED_APP))) {
       throw new TrackerError(`apps/${RESERVED_APP}/ exists, but "${RESERVED_APP}" is reserved for the factory's own tracker. Rename that app.`);
