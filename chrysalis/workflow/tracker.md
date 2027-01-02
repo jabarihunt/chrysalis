@@ -127,9 +127,9 @@ In a repository with a remote, `comment --type verdict` refuses a code review ve
 The `protect-master` ruleset requires the `chrysalis/code-review` status, so a factory pull request whose code review the human waived needs that status too. [Factory ADR 0038](../docs/adr/0038-ci-runs-the-checks-and-master-requires-ci-and-code-review.md) explains why. `pr-waive` sets it for the factory-maintainer:
 
 - It runs only for factory issues, only for the factory-maintainer, and only while the issue is `ready-for-pr` or `code-review`, or while the code review gate's block stands.
-- `--decision` takes the timestamp of the `decision` comment that records the human's waiver in their words. It refuses a timestamp that names no decision comment, and a decision that doesn't mention a waiver.
+- `--decision` takes the timestamp of the `decision` comment that records the waiver. That comment's first line is exactly `Waiver: code-review <full 40-character head commit SHA>`, and the human's words follow below it. The factory-maintainer writes that line only after the human agrees in chat. `pr-waive` refuses a timestamp that names no decision comment, any other first line, a short SHA, a comment with nothing below that line, and a SHA that isn't the pull request's head commit. Reading a fixed line, not the words, keeps a decision that refuses a waiver from passing.
 - It posts a pull request comment that quotes the decision and names the head commit. Then it sets `chrysalis/code-review` on the head commit to `success`, with "Code review waived by the human. See the waiver comment.", linked to that comment.
-- A later commit has no status, so a waiver covers only the head it was posted on. After a new commit, the human waives again, or the gate runs.
+- A waiver names one head commit, and a later commit has no status. After a new commit, the human waives again for the new head, or the gate runs.
 
 ## Local adapter
 

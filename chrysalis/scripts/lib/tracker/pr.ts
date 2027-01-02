@@ -166,14 +166,17 @@ export type PostedWaiver = { pr: string; commit: string; state: "success"; comme
 
 /**
  * Posts the recorded waiver on the pull request, quoting the decision, and sets the code review
- * status on the head commit to success. A later commit has no status, so the waiver covers only the
- * head it was posted on.
+ * status on the head commit to success. It refuses a waiver for any commit but the head, so a
+ * waiver covers only the head commit it names.
  */
-export async function postPrWaiver(prUrl: string, ref: string, decision: { at: string; body: string }, agent: string, at: string): Promise<PostedWaiver> {
+export async function postPrWaiver(prUrl: string, ref: string, decision: { at: string; body: string; commit: string }, agent: string, at: string): Promise<PostedWaiver> {
   const pr = parsePrUrl(prUrl);
   if (!pr) throw new TrackerError(`The pr field must be a GitHub pull request URL, such as https://github.com/owner/repo/pull/12. Got "${prUrl}".`);
   const view = JSON.parse(await gh(["pr", "view", String(pr.number), "--repo", pr.repo, "--json", "state,url,headRefOid"])) as { state: string; url: string; headRefOid: string };
   if (view.state !== "OPEN") throw new TrackerError(`${view.url} is ${view.state.toLowerCase()}, so it takes no waiver.`);
+  if (view.headRefOid !== decision.commit) {
+    throw new TrackerError(`The waiver covers ${decision.commit.slice(0, 7)}, but the head of ${view.url} is ${view.headRefOid.slice(0, 7)}. A waiver covers one head commit, so ask the human again, or run the code review.`);
+  }
   const quoted = decision.body
     .split("\n")
     .map((line) => (line ? `> ${line}` : ">"))

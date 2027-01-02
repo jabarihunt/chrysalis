@@ -10,7 +10,7 @@ afterEach(cleanup);
 const HEAD = "8d41e07a1b2c3d4e5f60718293a4b5c6d7e8f901";
 const PR = "https://github.com/acme/factory/pull/7";
 const FM = ["--app", "factory", "--agent", "factory-maintainer"];
-const WAIVER = 'The human: "Skip the code review for this one. It only fixes a typo."\n\nThe factory-maintainer waives the code review gate for the pull request.';
+const WAIVER = `Waiver: code-review ${HEAD}\n\nThe human: "Skip the code review for this one. It only fixes a typo."`;
 
 /** A factory issue at code-review with open pull request #7 in acme/factory. */
 async function setup() {
@@ -40,17 +40,54 @@ describe("pr-waive", () => {
     const comment = state.prs[0]!.comments[0]!.body;
     expect(comment).toMatch(/^decision from factory-maintainer at \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ\n\n/);
     expect(comment).toContain(`The human waived the code review gate for this pull request at ${HEAD}. The decision on factory#1 at ${at}:`);
-    expect(comment).toContain('> The human: "Skip the code review for this one. It only fixes a typo."\n>\n> The factory-maintainer waives');
+    expect(comment).toContain(`> Waiver: code-review ${HEAD}\n>\n> The human: "Skip the code review for this one. It only fixes a typo."`);
     expect(state.statuses).toEqual([{ sha: HEAD, state: "success", context: "chrysalis/code-review", description: "Code review waived by the human. See the waiver comment.", target_url: `${PR}#issuecomment-1001` }]);
   });
 
-  test("refuses without a decision at that time, or one that isn't a waiver, and posts nothing", async () => {
+  test("refuses without a decision at that time, and posts nothing", async () => {
     const { gh, cli } = await setup();
     expect((await cli(["pr-waive", "factory#1", ...FM, "--decision", "2026-01-01T00:00:00Z"])).error).toContain("has no decision comment at 2026-01-01T00:00:00Z");
-    const other = await decide(cli, "The human approved the plan.");
-    expect((await cli(["pr-waive", "factory#1", ...FM, "--decision", other])).error).toContain("doesn't mention a waiver");
     expect(gh.state().prs[0]!.comments).toEqual([]);
     expect(gh.state().statuses).toEqual([]);
+  });
+
+  test("refuses a decision that denies the waiver, or only mentions one, and posts nothing", async () => {
+    const bodies = [
+      "The human did not waive the code review gate.",
+      "The human approved the plan.",
+      `The human: "Waive it."\nWaiver: code-review ${HEAD}`,
+      `waiver: code-review ${HEAD}\n\nThe human: "Yes."`,
+      `Waiver: code-review ${HEAD} not granted\n\nThe human: "No."`,
+      `Waiver: security ${HEAD}\n\nThe human: "Yes."`,
+    ];
+    for (const body of bodies) {
+      const { gh, cli } = await setup();
+      const at = await decide(cli, body);
+      expect((await cli(["pr-waive", "factory#1", ...FM, "--decision", at])).error).toContain(`The decision at ${at} isn't a waiver.`);
+      expect(gh.state().prs[0]!.comments).toEqual([]);
+      expect(gh.state().statuses).toEqual([]);
+    }
+  });
+
+  test("refuses a short SHA, a waiver with no words from the human, and a waiver for another commit", async () => {
+    const short = await setup();
+    const shortAt = await decide(short.cli, `Waiver: code-review ${HEAD.slice(0, 7)}\n\nThe human: "Yes."`);
+    expect((await short.cli(["pr-waive", "factory#1", ...FM, "--decision", shortAt])).error).toContain("isn't a waiver");
+
+    const bare = await setup();
+    const bareAt = await decide(bare.cli, `Waiver: code-review ${HEAD}`);
+    expect((await bare.cli(["pr-waive", "factory#1", ...FM, "--decision", bareAt])).error).toContain("has no words from the human below its first line");
+
+    const moved = await setup();
+    const old = "1".repeat(40);
+    const movedAt = await decide(moved.cli, `Waiver: code-review ${old}\n\nThe human: "Skip it."`);
+    expect((await moved.cli(["pr-waive", "factory#1", ...FM, "--decision", movedAt])).error).toBe(
+      `The waiver covers 1111111, but the head of ${PR} is 8d41e07. A waiver covers one head commit, so ask the human again, or run the code review.`,
+    );
+    for (const { gh } of [short, bare, moved]) {
+      expect(gh.state().prs[0]!.comments).toEqual([]);
+      expect(gh.state().statuses).toEqual([]);
+    }
   });
 
   test("refuses app issues, other agents, and an issue past the code review", async () => {
