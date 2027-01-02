@@ -62,3 +62,32 @@ Each checklist item keeps only what ASVS 5.0 Level 1 requires in the approved ch
 - The dependency item drops "maintained" and the typosquat check. Pinning and known advisories stay, as the gate list and V15.2.1 require.
 
 An app's ARD can still require any removed item, and the gate checks every ARD security requirement. This applies the factory#22 decision and doesn't change it, so ADR 0039 stands.
+
+### report from factory-maintainer at 2027-01-02T09:33:29Z
+
+Fixes for the second code review verdict: https://github.com/jabarihunt/chrysalis/pull/26#issuecomment-8303618328
+
+Corrective commit: fd7c65f7f395712bf6c1bd925d0e7e8c8f14f827
+
+I checked every checklist item against the ASVS 5.0 requirement tables (OWASP/ASVS tag v5.0.0). The cited cookie flags weren't the only items beyond Level 1. The human chose "Strict L1 only" in the decision comment on this issue, so each item now keeps only its Level 1 requirement and cites the requirement numbers.
+
+1. Cookie flags beyond Level 1. Item 8 now requires only `Secure` with a `__Host-` or `__Secure-` name prefix (V3.3.1). HttpOnly and SameSite are gone. V3 also gained CORS (V3.4.2, Level 1), and CSRF cites V3.5.1 and V3.5.3.
+2. Stack trace in the severity table. I removed it from the Medium examples, along with the webhook example. I also removed the Low example about security headers, which had no Level 1 item behind it.
+3. Template pins. `chrysalis/templates/stack-profile.yaml` now has separate gitleaks and semgrep placeholders, and its comment says the generator requires both.
+
+Other items cut back to Level 1 under the same decision:
+- Removed: the webhook signature check, the in-app redirect check, and the debug mode check.
+- Narrowed: rate limits no longer require the same answer for known and unknown accounts. Random generation now covers session tokens, initial passwords, and activation codes. Dependencies keep the pinning and known-advisory checks, without "maintained" or the typosquat check.
+- Added, because they are Level 1 in the approved chapters: business flow order (V2.3.1), new session on sign-in and session end on account deletion (V7.2.4, V7.4.2), the password rules (V6.2.x), and approved ciphers and hashes (V11.3, V11.4).
+
+The checklist now has 18 items, and the JabStack item references are renumbered to match. ADR 0039 is unchanged.
+
+Verification:
+- `bun chrysalis/scripts/generate.ts`: every generated file was already current.
+- `bun test chrysalis/scripts`: 292 pass, 0 fail.
+- `bun run --cwd chrysalis/scripts typecheck`: clean.
+- `bun chrysalis/scripts/check.ts`: 3 commits checked, every check passes.
+- `git diff --check`: clean.
+- The template YAML parses, the skill's links and anchors resolve, and the unslop scan is clean.
+
+Tool and model: kilo anthropic/claude-opus-5.5.
