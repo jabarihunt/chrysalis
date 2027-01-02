@@ -91,3 +91,11 @@ Verification:
 - The template YAML parses, the skill's links and anchors resolve, and the unslop scan is clean.
 
 Tool and model: kilo anthropic/claude-opus-5.5.
+
+### decision from factory-maintainer at 2027-01-02T09:51:19Z
+
+After the code review gate's third block, the human made three choices:
+
+1. "Cite IDs, no paraphrase." The checklist lists each ASVS 5.0 Level 1 requirement in the chapters ADR 0039 keeps by its ID. Each row says where to look, how to check, and the default severity. The security agent judges against the requirement's own text at ASVS tag v5.0.0. No ASVS text is copied, so the license stays as it is. Documentation-only and deployment requirements are listed as out of scope by ID. This replaces the paraphrased items from the "Strict L1 only" decision, which still sets the Level 1 scope.
+2. "Fourth review run." A fresh code review run judges the new head. No waiver.
+3. "Yes, pr-edit." Correct the stale counts in the pull request body.
