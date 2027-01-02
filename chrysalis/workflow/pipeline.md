@@ -105,7 +105,7 @@ flowchart TD
 12. **Docs.** The TPM sets `docs` and briefs the documentation agent. The agent updates the docs for people and returns the PR body in its report.
 13. **Pull request.** The TPM sets `ready-for-pr` and opens the pull request with `tracker pr-open`, with the PR body from the documentation agent's report and a title of 70 characters or fewer. `pr-open` checks that origin has the work branch at its last commit, and links the pull request to the issue.
 14. **Code review gate.** The TPM sets `code-review`, and briefs the code review agent. In a repository with a remote, the tracker CLI refuses `code-review` until the issue links the pull request. The agent posts its verdict on the pull request, as [the verdict rules](gates.md#verdicts) require.
-15. **Merge.** On a pass, the TPM sets `ready-to-merge`. The human merges.
+15. **Merge.** On a pass, and once the `checks` job passes on the pull request, the TPM sets `ready-to-merge`. The human merges.
 16. **Close.** The TPM sets the slice issue to `done`, runs the stack's slice-end command if one exists, and posts a `retro` comment. The retro names what blocked, what the human corrected, and what an agent got wrong. For a code review block, it gives the cause in one sentence and the rule it missed, and links the verdict on the pull request for the findings. If the cut has slices left, the TPM returns to step 4. After the last slice, it sets the request issue to `done`.
 
 ## Small change
@@ -219,4 +219,4 @@ To escalate, the TPM saves the current status in `prior_status`, sets `needs-hum
 
 ## Checks
 
-`chrysalis/scripts/check.ts` runs the automated checks listed in [the gates file](gates.md#automated-checks), on demand and in CI. The TPM runs it before setting `ready-for-pr`, and the code review agent runs it on every review. CI runs it on every pull request to `master`.
+`chrysalis/scripts/check.ts` runs the automated checks listed in [the gates file](gates.md#automated-checks), on demand and in CI. The TPM runs it before setting `ready-for-pr`, and the code review agent runs it on every review. CI runs it on every pull request to `master`, in the `checks` job of `.github/workflows/checks.yml`, with the tests and the typecheck. The `protect-master` ruleset requires that job and the `chrysalis/code-review` status before a merge.

@@ -3,7 +3,7 @@
 import { run } from "./proc";
 
 export const MINIMUM = {
-  bun: "1.2.21", // The first release with Bun.YAML.parse.
+  bun: "1.4.0", // The first release that installs chrysalis/scripts/bun.lock, lockfile version 2. CI runs this version.
   git: "2.42.0", // The first release with git worktree add --orphan.
   gh: "2.94.0", // The first release with gh issue create --parent, for sub-issues.
 } as const;

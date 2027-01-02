@@ -1,5 +1,5 @@
-// Opens and edits GitHub pull requests for the TPM, and posts the code review gate's verdict on them
-// as a comment and a commit status. Agents can't run gh, so the tracker CLI calls it for them. Nothing
+// Opens and edits GitHub pull requests for the TPM, and posts the code review gate's verdict, or the
+// human's waiver of it, on them as a comment and a commit status. Agents can't run gh, so the tracker CLI calls it for them. Nothing
 // here approves or merges a pull request. See factory ADRs 0026 and 0029.
 import { run } from "../proc";
 import { NOT_GITHUB_ORIGIN, parseRepoUrl } from "./github";
@@ -157,4 +157,46 @@ export async function editPr(prUrl: string, change: { title?: string; body?: str
   if (change.body !== undefined) args.push("--body-file", "-");
   await gh(args, change.body !== undefined ? `${change.body}\n` : undefined);
   return { pr: view.url, commit: view.headRefOid, title: change.title !== undefined, body: change.body !== undefined, review_status: "pending" };
+}
+
+/** The status description pr-waive sets on the head commit. */
+export const WAIVED_DESCRIPTION = "Code review waived by the human. See the waiver comment.";
+
+export type PostedWaiver = { pr: string; commit: string; state: "success"; comment_url: string };
+
+/**
+ * Posts the recorded waiver on the pull request, quoting the decision, and sets the code review
+ * status on the head commit to success. It refuses a waiver for any commit but the head, so a
+ * waiver covers only the head commit it names.
+ */
+export async function postPrWaiver(prUrl: string, ref: string, decision: { at: string; body: string; commit: string }, agent: string, at: string): Promise<PostedWaiver> {
+  const pr = parsePrUrl(prUrl);
+  if (!pr) throw new TrackerError(`The pr field must be a GitHub pull request URL, such as https://github.com/owner/repo/pull/12. Got "${prUrl}".`);
+  const view = JSON.parse(await gh(["pr", "view", String(pr.number), "--repo", pr.repo, "--json", "state,url,headRefOid"])) as { state: string; url: string; headRefOid: string };
+  if (view.state !== "OPEN") throw new TrackerError(`${view.url} is ${view.state.toLowerCase()}, so it takes no waiver.`);
+  if (view.headRefOid !== decision.commit) {
+    throw new TrackerError(`The waiver covers ${decision.commit.slice(0, 7)}, but the head of ${view.url} is ${view.headRefOid.slice(0, 7)}. A waiver covers one head commit, so ask the human again, or run the code review.`);
+  }
+  const quoted = decision.body
+    .split("\n")
+    .map((line) => (line ? `> ${line}` : ">"))
+    .join("\n");
+  const text = `${commentHeader("decision", agent, at)}\n\nThe human waived the code review gate for this pull request at ${view.headRefOid}. The decision on ${ref} at ${decision.at}:\n\n${quoted}\n`;
+  const out = (await gh(["pr", "comment", String(pr.number), "--repo", pr.repo, "--body-file", "-"], text)).trim();
+  const commentUrl = out.startsWith("https://") ? out : view.url;
+  await gh([
+    "api",
+    `repos/${pr.repo}/statuses/${view.headRefOid}`,
+    "--method",
+    "POST",
+    "-f",
+    "state=success",
+    "-f",
+    `context=${REVIEW_STATUS}`,
+    "-f",
+    `description=${WAIVED_DESCRIPTION}`,
+    "-f",
+    `target_url=${commentUrl}`,
+  ]);
+  return { pr: view.url, commit: view.headRefOid, state: "success", comment_url: commentUrl };
 }

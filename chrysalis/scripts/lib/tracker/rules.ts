@@ -345,6 +345,36 @@ export function parseVerdict(body: string): Verdict {
   return { gate: gate!, verdict: verdict as "pass" | "block", commit: commit! };
 }
 
+/**
+ * The factory-maintainer marks a waived code review on the pull request, so the required status lets
+ * it merge. Only factory issues take a waiver, as factory ADR 0028 says, and the waiver must already
+ * be a decision comment on the issue. at names that comment by its timestamp. See factory ADR 0038.
+ */
+/** The first line of a waiver decision, naming the one head commit the human waived the gate for. */
+export const WAIVER_LINE = /^Waiver: code-review ([0-9a-f]{40})$/;
+
+export function planPrWaive(issue: Issue, agent: string, at: string): Comment & { commit: string } {
+  requireManager(issue.app, agent, "waive the code review gate");
+  if (issue.app !== RESERVED_APP) fail(`Only factory pull requests take a code review waiver. ${issue.ref} is an app issue, so its pull request goes through the gate.`);
+  if (FINAL_STATUSES.includes(issue.status)) fail(`${issue.ref} is closed as ${issue.status}.`);
+  if (!issue.pr) fail(`${issue.ref} links no pull request. Open one with pr-open.`);
+  const reviewing = issue.status === "ready-for-pr" || issue.status === "code-review" || (issue.status === "blocked" && issue.blocked_by === "code-review");
+  if (!reviewing) fail(`${issue.ref} is ${issue.status}. A waiver applies while the issue is ready-for-pr or code-review, or while the gate's block stands.`);
+  const decisions = issue.comments.filter((c) => c.type === "decision" && c.at === at);
+  if (!decisions.length) {
+    fail(`${issue.ref} has no decision comment at ${at}. Record the human's waiver with comment --type decision, then pass its timestamp to --decision.`);
+  }
+  if (decisions.length > 1) fail(`${issue.ref} has ${decisions.length} decision comments at ${at}, so --decision doesn't name one. Record the waiver again.`);
+  const decision = decisions[0]!;
+  const first = decision.body.replace(/\r\n/g, "\n").split("\n")[0]!.trim();
+  const match = first.match(WAIVER_LINE);
+  if (!match) {
+    fail(`The decision at ${at} isn't a waiver. A waiver decision's first line is exactly "Waiver: code-review <full 40-character head commit SHA>", with the human's words below it. Write that line only after the human agrees.`);
+  }
+  if (!decision.body.split("\n").slice(1).some((line) => line.trim())) fail(`The waiver decision at ${at} has no words from the human below its first line.`);
+  return { ...decision, commit: match![1]! };
+}
+
 /** The code review gate posts its verdict on the issue's pull request. See factory ADR 0026. */
 export function planPrVerdict(issue: Issue, agent: string, body: string): Verdict & { body: string } {
   const gateAgent = GATES["code-review"].agent;

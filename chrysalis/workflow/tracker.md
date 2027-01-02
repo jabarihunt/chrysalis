@@ -25,6 +25,7 @@ When it starts, the CLI checks the tool versions that [the README](../../README.
 | `close <ref> --status <done or cancelled>` | Sets the final status and closes the issue | TPM |
 | `pr-open <ref> --title <title> --body-file <path or ->` | Opens the issue's pull request and links it. See [Pull requests](#pull-requests). | TPM |
 | `pr-edit <ref> [--title <title>] [--body-file <path or ->]` | Changes the title or body of the issue's pull request, and withdraws any code review pass. See [Pull requests](#pull-requests). | TPM |
+| `pr-waive <ref> --decision <timestamp>` | Posts the human's recorded waiver of the code review gate on a factory pull request, and sets its commit status to `success`. See [Code review waivers](#code-review-waivers). |
 | `pr-verdict <ref> --body-file <path or ->` | Posts the code review verdict on the issue's pull request and sets its commit status. See [Code review verdicts](#code-review-verdicts). | Code review agent |
 
 The CLI checks the last column against `--agent`. Its pull request commands open a pull request, change its title or body, comment, and set a commit status. It has no command that approves or merges a pull request, and no command deletes an issue or a comment.
@@ -120,6 +121,15 @@ The code review gate posts its verdict on the pull request, and the issue keeps 
 - It prints the pull request, the commit, the status, `comment_url`, and `reused_comment`, and it changes nothing on the issue.
 
 In a repository with a remote, `comment --type verdict` refuses a code review verdict. In a repository with no remote, an issue with no `pr` link takes the code review verdict as a `verdict` comment, the same way the other gates post theirs.
+
+## Code review waivers
+
+The `protect-master` ruleset requires the `chrysalis/code-review` status, so a factory pull request whose code review the human waived needs that status too. [Factory ADR 0038](../docs/adr/0038-ci-runs-the-checks-and-master-requires-ci-and-code-review.md) explains why. `pr-waive` sets it for the factory-maintainer:
+
+- It runs only for factory issues, only for the factory-maintainer, and only while the issue is `ready-for-pr` or `code-review`, or while the code review gate's block stands.
+- `--decision` takes the timestamp of the `decision` comment that records the waiver. That comment's first line is exactly `Waiver: code-review <full 40-character head commit SHA>`, and the human's words follow below it. The factory-maintainer writes that line only after the human agrees in chat. `pr-waive` refuses a timestamp that names no decision comment, any other first line, a short SHA, a comment with nothing below that line, and a SHA that isn't the pull request's head commit. Reading a fixed line, not the words, keeps a decision that refuses a waiver from passing.
+- It posts a pull request comment that quotes the decision and names the head commit. Then it sets `chrysalis/code-review` on the head commit to `success`, with "Code review waived by the human. See the waiver comment.", linked to that comment.
+- A waiver names one head commit, and a later commit has no status. After a new commit, the human waives again for the new head, or the gate runs.
 
 ## Local adapter
 
