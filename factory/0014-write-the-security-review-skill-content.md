@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Write the security-review skill content
-status: ready-for-pr
+status: code-review
 parent: none
 spec: none
 spec_sha: none
