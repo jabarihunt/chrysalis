@@ -29,9 +29,11 @@ source:
           - old: <literal source text>
             new: <literal replacement text>
 
-# The exact version of each tool the secret_scan and sast commands run.
+# The exact version of each tool the secret_scan and sast commands run. The generator requires
+# both entries. Add an entry for any other tool those commands run.
 security_tools:
-  <tool>: "<exact version>"
+  gitleaks: "<exact version, such as 8.30.1>"
+  semgrep: "<exact version, such as 1.190.0>"
 
 write_scopes:
   database:
