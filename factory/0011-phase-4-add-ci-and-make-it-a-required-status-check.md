@@ -39,3 +39,7 @@ A waiver decision's first line is exactly `Waiver: code-review <full 40-characte
 ### report from factory-maintainer at 2027-01-02T05:15:53Z
 
 Fixed the finding in the code review block of 2027-01-01T07:27:36Z in commit 05c5560, as the human's decision chose. pr-waive now accepts a decision only when its first line is exactly "Waiver: code-review <full head commit SHA>" with the human's words below it. It refuses any other first line, a short SHA, an empty body, two decisions at one timestamp, and a SHA that isn't the pull request's head, before it posts anything. Tests cover the denial from the verdict and five other non-waivers. tracker.md, gates.md, factory-maintainer.md step 7, and ADR 0038 match. bun test chrysalis/scripts passes 289 tests, the typecheck passes, and check.ts passes. The code review gate runs again on the new head.
+
+### report from factory-maintainer at 2027-01-02T05:51:54Z
+
+The code review gate passed on 05c5560 at 2027-01-02T05:43:59Z, on the pull request: https://github.com/jabarihunt/chrysalis/pull/24#issuecomment-8300063982. The checks job passed on the same head, and the gate cleared its block. The live protect-master ruleset changes after the merge, when the human runs gh api -X PUT repos/jabarihunt/chrysalis/rulesets/25114720 --input .github/rulesets/protect-master.json. This issue closes once the human confirms that.
