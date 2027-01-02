@@ -43,3 +43,7 @@ Fixed the finding in the code review block of 2027-01-01T07:27:36Z in commit 05c
 ### report from factory-maintainer at 2027-01-02T05:51:54Z
 
 The code review gate passed on 05c5560 at 2027-01-02T05:43:59Z, on the pull request: https://github.com/jabarihunt/chrysalis/pull/24#issuecomment-8300063982. The checks job passed on the same head, and the gate cleared its block. The live protect-master ruleset changes after the merge, when the human runs gh api -X PUT repos/jabarihunt/chrysalis/rulesets/25114720 --input .github/rulesets/protect-master.json. This issue closes once the human confirms that.
+
+### report from factory-maintainer at 2027-01-02T08:05:28Z
+
+Pull request #24 merged at 38b681f. The human ran gh api -X PUT repos/jabarihunt/chrysalis/rulesets/25114720 --input .github/rulesets/protect-master.json. The live protect-master ruleset is active and requires the checks job (integration 15368) and chrysalis/code-review.
