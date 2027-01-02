@@ -218,6 +218,44 @@ function collectCommands(value: unknown, out: string[]): void {
   else if (isObject(value)) for (const [key, item] of Object.entries(value)) if (key !== "working_directory") collectCommands(item, out);
 }
 
+/** The scanner each required profile command runs, per factory ADR 0039. security_tools pins each tool. */
+const SECURITY_SCANNERS = { secret_scan: "gitleaks", sast: "semgrep" } as const;
+
+const nonEmpty = (value: unknown): boolean => typeof value === "string" && value.trim() !== "";
+
+/**
+ * Checks a profile's security scanners. commands.secret_scan and commands.sast must each be a command
+ * or a nonempty list of commands, and security_tools must pin gitleaks, semgrep, and any other tool it
+ * lists to an exact version. Returns every problem found.
+ */
+function checkSecurityScanners(path: string, data: Record<string, unknown>): string[] {
+  const problems: string[] = [];
+  const commands = isObject(data.commands) ? data.commands : {};
+  for (const key of Object.keys(SECURITY_SCANNERS) as (keyof typeof SECURITY_SCANNERS)[]) {
+    if (!(key in commands)) {
+      problems.push(`${path}: commands.${key} is required. It runs ${SECURITY_SCANNERS[key]}.`);
+      continue;
+    }
+    const value = commands[key];
+    const ok = nonEmpty(value) || (Array.isArray(value) && value.length > 0 && value.every(nonEmpty));
+    if (!ok) problems.push(`${path}: commands.${key} must be a command or a nonempty list of commands, with no empty entries.`);
+  }
+  const tools = data.security_tools;
+  if (!isObject(tools) || !Object.keys(tools).length) {
+    problems.push(`${path}: security_tools must map each scanner to an exact version, such as gitleaks: "8.30.1".`);
+    return problems;
+  }
+  for (const tool of Object.values(SECURITY_SCANNERS)) {
+    if (!(tool in tools)) problems.push(`${path}: security_tools.${tool} is required.`);
+  }
+  for (const [tool, version] of Object.entries(tools)) {
+    if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) {
+      problems.push(`${path}: security_tools.${tool} must be an exact version, such as "1.2.3". Got ${JSON.stringify(version)}.`);
+    }
+  }
+  return problems;
+}
+
 function readStacks(root: string, problems: string[]): StackProfile[] {
   const dir = join(root, "chrysalis", "stacks");
   if (!existsSync(dir)) return [];
@@ -252,6 +290,7 @@ function readStacks(root: string, problems: string[]): StackProfile[] {
       }
       scopes[layer] = patterns;
     }
+    problems.push(...checkSecurityScanners(path, data));
     const commands: string[] = [];
     collectCommands(data.commands, commands);
     const workdir = isObject(data.commands) && typeof data.commands.working_directory === "string" ? data.commands.working_directory : null;

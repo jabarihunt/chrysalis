@@ -31,6 +31,11 @@ write_scopes:
 commands:
   working_directory: "apps/<app>"
   test: bun test
+  secret_scan: gitleaks dir .
+  sast: semgrep scan .
+security_tools:
+  gitleaks: "8.30.1"
+  semgrep: "1.190.0"
 test:
   files: tests/acceptance/**/*.spec.ts
   red_command: ${JSON.stringify(`"${process.execPath}" "${RUNNER}" <files>`)}

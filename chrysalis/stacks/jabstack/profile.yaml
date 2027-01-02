@@ -47,6 +47,11 @@ source:
           - old: "test('AC-05:"
             new: "test('[setup AC-05]"
 
+# Exact versions of the security scanners. The security agent checks them before it runs them.
+security_tools:
+  gitleaks: "8.30.1"
+  semgrep: "1.190.0"
+
 write_scopes:
   database:
     - "apps/<app>/src/lib/server/db/**"
@@ -97,6 +102,11 @@ commands:
   lint: bun run check
   build: bun run build
   audit: bun audit
+  # Security scanners. Factory ADR 0039. The security agent runs each one at the gate.
+  secret_scan:
+    - gitleaks git --no-banner --redact --log-opts=master..HEAD .
+    - gitleaks dir --no-banner --redact .
+  sast: semgrep scan --metrics=off --error --config p/typescript --config p/javascript --config p/owasp-top-ten .
   migration:
     generate: bun run db:generate
     apply: bun run db:migrate
