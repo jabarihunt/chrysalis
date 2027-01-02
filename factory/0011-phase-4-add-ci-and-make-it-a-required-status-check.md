@@ -29,3 +29,9 @@ The factory-maintainer asked two questions before adding CI.
 1. Bun version. CI installs the Bun version lib/versions.ts expects, which was 1.2.21. On 1.2.21 to 1.2.23, 18 generator tests fail, because Bun.YAML.parse misreads JSON numbers before 1.3.0. On 1.3.x, `bun install --frozen-lockfile` fails, because chrysalis/scripts/bun.lock is lockfile version 2. 1.4.0 passes the install, the tests, the typecheck, and check.ts. The human chose the recommended option: raise the minimum to 1.4.0 in lib/versions.ts and the README, and CI installs exactly 1.4.0.
 
 2. The chrysalis/code-review status. The factory-maintainer recommended requiring only the CI job. The human chose instead: "Require both, waiver sets success." The protect-master ruleset requires the CI job and chrysalis/code-review. For a factory pull request whose code review the human waived, the factory-maintainer sets chrysalis/code-review to success through a new tracker command that quotes the recorded waiver decision. This issue builds that command.
+
+### decision from factory-maintainer at 2027-01-02T05:11:18Z
+
+The code review block of 2027-01-01T07:27:36Z found that pr-waive accepted any decision containing the word "waive", including a denial. The factory-maintainer asked how pr-waive should tell that a decision is a waiver, and recommended a structured first line. The human chose that option.
+
+A waiver decision's first line is exactly `Waiver: code-review <full 40-character head SHA>`, and the human's words follow below it. pr-waive refuses any other first line, a short or malformed SHA, and a SHA that isn't the pull request's head commit. The factory-maintainer writes that line only after the human agrees in chat.
