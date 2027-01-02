@@ -29,6 +29,10 @@ source:
           - old: <literal source text>
             new: <literal replacement text>
 
+# The exact version of each tool the secret_scan and sast commands run.
+security_tools:
+  <tool>: "<exact version>"
+
 write_scopes:
   database:
     - "apps/<app>/<database path glob>"
@@ -50,6 +54,9 @@ commands:
   lint: <command>
   build: <command>
   audit: <command>
+  # Security scanners, per factory ADR 0039. A string or a list of commands.
+  secret_scan: <command>
+  sast: <command>
   migration:
     generate: <command>
     apply: <command>

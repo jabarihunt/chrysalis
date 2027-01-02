@@ -340,6 +340,26 @@ describe("the factory's sources", () => {
       "chrysalis/models.yaml: tools.kiro.test.family must be a string.",
     ]);
   });
+
+  test("the generator refuses security scanners without exact versions", () => {
+    const path = "chrysalis/stacks/jabstack/profile.yaml";
+    const cases: [string, (text: string) => string, string][] = [
+      ["a range instead of a version", (t) => t.replace('gitleaks: "8.30.1"', 'gitleaks: "^8.30.1"'), 'security_tools.gitleaks must be an exact version, such as "1.2.3". Got "^8.30.1".'],
+      ["scanners with no pins", (t) => t.replace(/\nsecurity_tools:\n(  .*\n)+/, "\n"), "security_tools must pin the exact version of each tool that commands.secret_scan and commands.sast run."],
+      ["an empty scanner command", (t) => t.replace(/  sast: .*\n/, "  sast: []\n"), "commands.sast must be a command or a list of commands."],
+    ];
+    for (const [what, change, message] of cases) {
+      const root = fixture();
+      writeFileSync(join(root, path), change(readFileSync(join(root, path), "utf8")));
+      expect(problems(root), what).toEqual([`${path}: ${message}`]);
+    }
+  });
+
+  test("the stack shell group allows the profile's security scanners", () => {
+    const stack = loadFactory(fixture()).stacks.find((s) => s.name === "jabstack")!;
+    expect(stack.commands).toContain("gitleaks dir --no-banner --redact .");
+    expect(stack.commands.some((c) => c.startsWith("semgrep scan "))).toBe(true);
+  });
 });
 
 describe("rewriteLinks", () => {

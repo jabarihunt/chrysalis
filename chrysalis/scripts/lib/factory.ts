@@ -218,6 +218,38 @@ function collectCommands(value: unknown, out: string[]): void {
   else if (isObject(value)) for (const [key, item] of Object.entries(value)) if (key !== "working_directory") collectCommands(item, out);
 }
 
+const SCANNER_KEYS = ["secret_scan", "sast"] as const;
+
+/**
+ * Checks a profile's security scanners, per factory ADR 0039. commands.secret_scan and commands.sast
+ * are each a command or a list of commands, and security_tools pins every tool to an exact version.
+ */
+function checkSecurityScanners(path: string, data: Record<string, unknown>): string[] {
+  const problems: string[] = [];
+  const commands = isObject(data.commands) ? data.commands : {};
+  const declared = SCANNER_KEYS.filter((key) => key in commands);
+  for (const key of declared) {
+    const value = commands[key];
+    const ok = (typeof value === "string" && value.trim() !== "") || (stringList(value) && value.length > 0);
+    if (!ok) problems.push(`${path}: commands.${key} must be a command or a list of commands.`);
+  }
+  if (!("security_tools" in data)) {
+    if (declared.length) problems.push(`${path}: security_tools must pin the exact version of each tool that commands.${declared.join(" and commands.")} run.`);
+    return problems;
+  }
+  const tools = data.security_tools;
+  if (!isObject(tools) || !Object.keys(tools).length) {
+    problems.push(`${path}: security_tools must map each scanner to an exact version, such as gitleaks: "8.30.1".`);
+    return problems;
+  }
+  for (const [tool, version] of Object.entries(tools)) {
+    if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) {
+      problems.push(`${path}: security_tools.${tool} must be an exact version, such as "1.2.3". Got ${JSON.stringify(version)}.`);
+    }
+  }
+  return problems;
+}
+
 function readStacks(root: string, problems: string[]): StackProfile[] {
   const dir = join(root, "chrysalis", "stacks");
   if (!existsSync(dir)) return [];
@@ -252,6 +284,7 @@ function readStacks(root: string, problems: string[]): StackProfile[] {
       }
       scopes[layer] = patterns;
     }
+    problems.push(...checkSecurityScanners(path, data));
     const commands: string[] = [];
     collectCommands(data.commands, commands);
     const workdir = isObject(data.commands) && typeof data.commands.working_directory === "string" ? data.commands.working_directory : null;

@@ -72,15 +72,16 @@ On a block, the test agent fixes the tests, and the RED check and the RED review
 
 ## Security
 
-The security-review skill is a stub until the security session fills it in. Until then, the security agent checks at least these:
+The security agent checks these, using the [security-review skill](../skills/security-review/SKILL.md) for how to check each one and how to rate what it finds:
 - No secrets in commits, logs, error messages, or responses.
 - Authentication and authorization on every new route, page, and form action.
 - Input validation where data enters the app.
 - Responses and pages return only data the current user may see.
 - New dependencies are pinned to exact versions and have no known advisories.
 - Every security requirement in the ARD holds.
+- The stack profile's audit, secret scan, and SAST commands ran, and each finding they report is triaged. A scanner that can't run is a finding, never a pass.
 
-The agent blocks on any finding it rates high or critical, and on any unmet ARD security requirement. It lists lower findings under "Not blocking", and the TPM may turn them into issues.
+The agent blocks on any finding it rates critical, high, or medium, and on any unmet ARD security requirement, as [factory ADR 0039](../docs/adr/0039-the-security-gate-uses-asvs-level-1-and-pinned-scanners.md) decided. It lists low findings under "Not blocking", and the TPM may turn them into issues.
 
 ## Test
 
