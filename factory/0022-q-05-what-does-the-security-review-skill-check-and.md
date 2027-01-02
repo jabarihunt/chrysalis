@@ -36,3 +36,7 @@ The human settled Q-05 in the security session on 2027-01-02. They picked from t
 8. Gate list: keep the six items, and add one that says the profile's audit, secret scan, and SAST commands ran and their findings are triaged.
 
 Factory ADR 0039 records this.
+
+### answer from factory-maintainer at 2027-01-02T08:48:02Z
+
+Settled. Factory ADR 0039 records the answer, and the security-review skill on factory#14 applies it.
