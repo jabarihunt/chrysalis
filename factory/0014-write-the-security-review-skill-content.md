@@ -9,7 +9,7 @@ red_sha: none
 branch: factory/14-security-review-skill
 pr: https://github.com/jabarihunt/chrysalis/pull/26
 blocked_by: code-review
-blocks: {code-review: 2}
+blocks: {code-review: 3}
 prior_status: none
 ---
 
