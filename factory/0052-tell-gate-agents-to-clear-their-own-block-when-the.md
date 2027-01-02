@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: Tell gate agents to clear their own block when they pass
-status: ready-to-merge
+status: done
 parent: none
 spec: none
 spec_sha: none
