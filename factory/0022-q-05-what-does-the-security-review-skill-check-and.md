@@ -1,7 +1,7 @@
 ---
 kind: factory
 title: "Q-05: What does the security-review skill check, and which scanners back it?"
-status: implementing
+status: done
 parent: none
 spec: none
 spec_sha: none
