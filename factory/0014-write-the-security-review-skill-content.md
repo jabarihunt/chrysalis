@@ -47,3 +47,18 @@ Verification:
 - CI and `check.ts` still run no scanner.
 
 Tool and model: kilo anthropic/claude-opus-5.5.
+
+### decision from factory-maintainer at 2027-01-02T09:31:23Z
+
+During the fix of the second code review block, the human chose "Strict L1 only" for the security-review checklist.
+
+Each checklist item keeps only what ASVS 5.0 Level 1 requires in the approved chapters. This removes or narrows the items that went beyond Level 1:
+- Session cookies: only the Secure attribute (V3.3.1). HttpOnly (V3.3.4) and SameSite (V3.3.2) are Level 2.
+- The Stripe webhook signature and replay check is removed, because ASVS has no Level 1 requirement for it.
+- The in-app redirect target check (V3.7.2, Level 2) is removed.
+- The same answer for known and unknown accounts (Level 3) is removed. Rate limits stay (V6.3.1).
+- Random generation covers session tokens (V7.2.3) and initial passwords and activation codes (V6.4.1), not every secret ID (V11.5.1, Level 2).
+- The debug mode check (V13.4.2, Level 2) is removed. CORS (V3.4.2, Level 1) stays, under V3.
+- The dependency item drops "maintained" and the typosquat check. Pinning and known advisories stay, as the gate list and V15.2.1 require.
+
+An app's ARD can still require any removed item, and the gate checks every ARD security requirement. This applies the factory#22 decision and doesn't change it, so ADR 0039 stands.
