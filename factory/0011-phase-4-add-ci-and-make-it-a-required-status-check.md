@@ -35,3 +35,7 @@ The factory-maintainer asked two questions before adding CI.
 The code review block of 2027-01-01T07:27:36Z found that pr-waive accepted any decision containing the word "waive", including a denial. The factory-maintainer asked how pr-waive should tell that a decision is a waiver, and recommended a structured first line. The human chose that option.
 
 A waiver decision's first line is exactly `Waiver: code-review <full 40-character head SHA>`, and the human's words follow below it. pr-waive refuses any other first line, a short or malformed SHA, and a SHA that isn't the pull request's head commit. The factory-maintainer writes that line only after the human agrees in chat.
+
+### report from factory-maintainer at 2027-01-02T05:15:53Z
+
+Fixed the finding in the code review block of 2027-01-01T07:27:36Z in commit 05c5560, as the human's decision chose. pr-waive now accepts a decision only when its first line is exactly "Waiver: code-review <full head commit SHA>" with the human's words below it. It refuses any other first line, a short SHA, an empty body, two decisions at one timestamp, and a SHA that isn't the pull request's head, before it posts anything. Tests cover the denial from the verdict and five other non-waivers. tracker.md, gates.md, factory-maintainer.md step 7, and ADR 0038 match. bun test chrysalis/scripts passes 289 tests, the typecheck passes, and check.ts passes. The code review gate runs again on the new head.
