@@ -1,15 +1,15 @@
 ---
 kind: factory
 title: Write the security-review skill content
-status: code-review
+status: blocked
 parent: none
 spec: none
 spec_sha: none
 red_sha: none
 branch: factory/14-security-review-skill
 pr: https://github.com/jabarihunt/chrysalis/pull/26
-blocked_by: none
-blocks: {}
+blocked_by: code-review
+blocks: {code-review: 1}
 prior_status: none
 ---
 
