@@ -99,3 +99,29 @@ After the code review gate's third block, the human made three choices:
 1. "Cite IDs, no paraphrase." The checklist lists each ASVS 5.0 Level 1 requirement in the chapters ADR 0039 keeps by its ID. Each row says where to look, how to check, and the default severity. The security agent judges against the requirement's own text at ASVS tag v5.0.0. No ASVS text is copied, so the license stays as it is. Documentation-only and deployment requirements are listed as out of scope by ID. This replaces the paraphrased items from the "Strict L1 only" decision, which still sets the Level 1 scope.
 2. "Fourth review run." A fresh code review run judges the new head. No waiver.
 3. "Yes, pr-edit." Correct the stale counts in the pull request body.
+
+### report from factory-maintainer at 2027-01-02T09:51:41Z
+
+Fixes for the third code review verdict: https://github.com/jabarihunt/chrysalis/pull/26#issuecomment-8304004480
+
+Corrective commit: c6cd3a7c08c4b588055b3e63dba0e8c085f67eb5. The pull request body was corrected with pr-edit.
+
+Cause: spec findings 1 and 2 came from paraphrasing ASVS. Each paraphrase either added to a requirement or dropped part of it. Finding 3 came from choosing a subset of Level 1 requirements by hand. The human chose "Cite IDs, no paraphrase" (decision comment on this issue), which removes the paraphrase altogether.
+
+Spec 1 and spec 2 (items asked for more, or less, than their requirements): the checklist now has one row per ASVS ID. Each row gives where to look, how to check, and a default severity. The skill tells the agent to read each requirement's own text at ASVS tag v5.0.0, and that a finding must fail that text. The "Where to look" and "How to check" columns add no requirement. The conditions in ASVS, such as "for L1, this can focus on", "where there is no alternative", "stored in a public folder", and the V3.5.1 and V3.5.2 branches, now come from the source text.
+
+Spec 3 (missing Level 1 requirements): the checklist lists every Level 1 requirement in the approved chapters. I took them from the Level columns of the v5.0.0 files. 53 are checked, in 47 rows, and 5 documentation or deployment requirements are listed as out of scope by ID: 2.1.1, 6.1.1, 8.1.1, 15.1.1, and 13.4.1. That's 58, the full Level 1 count for V1 to V8, V11, V13, V14, and V15. V5 applies only when the app handles files, and V11 only when the diff adds cryptography. The gate's own items (secrets, which also cover the V16 part in scope, pinned dependencies, and the ARD) sit in a separate section that cites the gate.
+
+Standards 1 (stale PR counts): the body's Changes section now gives the checklist's 47 rows covering 53 requirements, the 5 out-of-scope requirements, the three scanner tests, the test fixture keys, and the template's separate pins. It also says the security agent links to the skill and the gate instead of copying their rules.
+
+The JabStack section now cites ASVS IDs instead of item numbers.
+
+Verification:
+- `bun chrysalis/scripts/generate.ts`: every generated file was already current.
+- `bun test chrysalis/scripts`: 292 pass, 0 fail.
+- `bun chrysalis/scripts/check.ts`: 4 commits checked, every check passes.
+- `git diff --check`: clean.
+- The skill's local links and anchors resolve. The ASVS v5.0.0 link returns HTTP 200. The unslop scan is clean.
+- `bun run --cwd chrysalis/scripts typecheck`: clean on the last scripts change. This commit changes no script.
+
+Tool and model: kilo anthropic/claude-opus-5.5.
