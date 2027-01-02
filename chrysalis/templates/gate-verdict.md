@@ -1,4 +1,4 @@
-<!-- Gate verdict template. Gate agents post it through the tracker CLI, which writes the header line. The code review gate posts it on the pull request with pr-verdict. The other gates post it as a "verdict" comment on the issue. The CLI reads the Gate, Verdict, and Commit lines, so keep those three labels as they are. Delete these comments. -->
+<!-- Gate verdict template. Gate agents post it through the tracker CLI, which writes the header line. The code review gate posts it on the pull request with pr-verdict. The other gates post it as a "verdict" comment on the issue. The CLI reads the Gate, Verdict, and Commit lines, so keep those three labels as they are. On a block, the gate agent sets the issue to `blocked` with `--gate`. On a pass while its own block stands, it clears the block by setting its gate's status, as the status rules in chrysalis/workflow/tracker.md list. Delete these comments. -->
 
 Gate: <red-review, security, test, or code-review>
 Verdict: <pass or block>

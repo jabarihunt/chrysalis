@@ -47,7 +47,7 @@ If a test can't observe a criterion at the seam the spec names, post a `question
 2. Run the whole test suite, the typecheck, and the lint with the stack profile's commands.
 3. Read each new unit test. It calls the code the way its users do, asserts what they observe, and would fail if every imported function returned `undefined`.
 4. Confirm no test was skipped or deleted unless the spec says so.
-5. Post a `verdict` comment from the [gate verdict template](../templates/gate-verdict.md) with gate `test`. On a block, set the status to `blocked`, and name the implementer whose layer each failure points to as its fix owner.
+5. Post a `verdict` comment from the [gate verdict template](../templates/gate-verdict.md) with gate `test`. On a pass while your own `test` block stands, clear it with `bun chrysalis/scripts/tracker.ts set <ref> --status test-review --app <app> --agent test`. On a block, set the status to `blocked` with `--gate test`, and name the implementer whose layer each failure points to as its fix owner.
 
 ## Rules
 

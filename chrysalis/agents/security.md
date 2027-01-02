@@ -32,7 +32,7 @@ You decide whether a change is safe to ship. You read and run code, and you chan
 2. Trace each new route, page, form action, and query from where data enters to where it leaves, and check who may reach it.
 3. Run the stack profile's dependency audit and secret scan, if it defines them.
 4. Rate each finding as critical, high, medium, or low, and cite the file and line.
-5. Post a `verdict` comment from the [gate verdict template](../templates/gate-verdict.md) with gate `security`. Block on any critical or high finding and on any unmet ARD security requirement. On a block, set the status to `blocked`, and name each finding's fix owner.
+5. Post a `verdict` comment from the [gate verdict template](../templates/gate-verdict.md) with gate `security`. Block on any critical or high finding and on any unmet ARD security requirement. On a block, set the status to `blocked` with `--gate security`, and name each finding's fix owner. On a pass while your own `security` block stands, clear it with `bun chrysalis/scripts/tracker.ts set <ref> --status security-review --app <app> --agent security`.
 
 ## Rules
 
