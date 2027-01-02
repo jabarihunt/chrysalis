@@ -341,24 +341,53 @@ describe("the factory's sources", () => {
     ]);
   });
 
-  test("the generator refuses security scanners without exact versions", () => {
+  test("the generator refuses a profile whose security scanners are missing or not pinned exactly", () => {
     const path = "chrysalis/stacks/jabstack/profile.yaml";
-    const cases: [string, (text: string) => string, string][] = [
-      ["a range instead of a version", (t) => t.replace('gitleaks: "8.30.1"', 'gitleaks: "^8.30.1"'), 'security_tools.gitleaks must be an exact version, such as "1.2.3". Got "^8.30.1".'],
-      ["scanners with no pins", (t) => t.replace(/\nsecurity_tools:\n(  .*\n)+/, "\n"), "security_tools must pin the exact version of each tool that commands.secret_scan and commands.sast run."],
-      ["an empty scanner command", (t) => t.replace(/  sast: .*\n/, "  sast: []\n"), "commands.sast must be a command or a list of commands."],
+    const sast = /  sast: .*\n/;
+    const secret = /  secret_scan:\n(    - .*\n)+/;
+    const pins = /\nsecurity_tools:\n(  .*\n)+/;
+    const exact = (tool: string, got: string) => `security_tools.${tool} must be an exact version, such as "1.2.3". Got ${got}.`;
+    const badCommand = (key: string) => `commands.${key} must be a command or a nonempty list of commands, with no empty entries.`;
+    const cases: [string, (text: string) => string, string[]][] = [
+      ["no secret_scan", (t) => t.replace(secret, ""), ["commands.secret_scan is required. It runs gitleaks."]],
+      ["no sast", (t) => t.replace(sast, ""), ["commands.sast is required. It runs semgrep."]],
+      ["neither scanner", (t) => t.replace(sast, "").replace(secret, ""), ["commands.secret_scan is required. It runs gitleaks.", "commands.sast is required. It runs semgrep."]],
+      ["an empty command", (t) => t.replace(sast, '  sast: ""\n'), [badCommand("sast")]],
+      ["a blank command", (t) => t.replace(sast, '  sast: "   "\n'), [badCommand("sast")]],
+      ["an empty list", (t) => t.replace(sast, "  sast: []\n"), [badCommand("sast")]],
+      ["an empty list entry", (t) => t.replace(secret, '  secret_scan:\n    - gitleaks dir .\n    - ""\n'), [badCommand("secret_scan")]],
+      ["a blank list entry", (t) => t.replace(secret, '  secret_scan:\n    - "  "\n'), [badCommand("secret_scan")]],
+      ["no security_tools", (t) => t.replace(pins, "\n"), ['security_tools must map each scanner to an exact version, such as gitleaks: "8.30.1".']],
+      ["an empty security_tools", (t) => t.replace(pins, "\nsecurity_tools: {}\n"), ['security_tools must map each scanner to an exact version, such as gitleaks: "8.30.1".']],
+      ["no gitleaks pin", (t) => t.replace(/  gitleaks: .*\n/, ""), ["security_tools.gitleaks is required."]],
+      ["no semgrep pin", (t) => t.replace(/  semgrep: .*\n/, ""), ["security_tools.semgrep is required."]],
+      ["only an unrelated pin", (t) => t.replace(pins, '\nsecurity_tools:\n  trivy: "0.60.0"\n'), ["security_tools.gitleaks is required.", "security_tools.semgrep is required."]],
+      ["a gitleaks range", (t) => t.replace('gitleaks: "8.30.1"', 'gitleaks: "^8.30.1"'), [exact("gitleaks", '"^8.30.1"')]],
+      ["a semgrep range", (t) => t.replace('semgrep: "1.190.0"', 'semgrep: ">=1.190.0"'), [exact("semgrep", '">=1.190.0"')]],
+      ["a partial version", (t) => t.replace('semgrep: "1.190.0"', 'semgrep: "1.190"'), [exact("semgrep", '"1.190"')]],
+      ["a tag", (t) => t.replace('gitleaks: "8.30.1"', "gitleaks: latest"), [exact("gitleaks", '"latest"')]],
+      ["a number", (t) => t.replace('semgrep: "1.190.0"', "semgrep: 1.19"), [exact("semgrep", "1.19")]],
+      ["an empty version", (t) => t.replace('gitleaks: "8.30.1"', 'gitleaks: ""'), [exact("gitleaks", '""')]],
     ];
-    for (const [what, change, message] of cases) {
+    for (const [what, change, messages] of cases) {
       const root = fixture();
-      writeFileSync(join(root, path), change(readFileSync(join(root, path), "utf8")));
-      expect(problems(root), what).toEqual([`${path}: ${message}`]);
+      const before = readFileSync(join(root, path), "utf8");
+      const after = change(before);
+      expect(after, what).not.toBe(before);
+      writeFileSync(join(root, path), after);
+      expect(problems(root), what).toEqual(messages.map((m) => `${path}: ${m}`));
     }
+  });
+
+  test("the JabStack profile's security scanners pass", () => {
+    expect(problems(fixture())).toEqual([]);
   });
 
   test("the stack shell group allows the profile's security scanners", () => {
     const stack = loadFactory(fixture()).stacks.find((s) => s.name === "jabstack")!;
+    expect(stack.commands).toContain("gitleaks git --no-banner --redact --log-opts=master..HEAD .");
     expect(stack.commands).toContain("gitleaks dir --no-banner --redact .");
-    expect(stack.commands.some((c) => c.startsWith("semgrep scan "))).toBe(true);
+    expect(stack.commands).toContain("semgrep scan --metrics=off --error --config p/typescript --config p/javascript --config p/owasp-top-ten .");
   });
 });
 
